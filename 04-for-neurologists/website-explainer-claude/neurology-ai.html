@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neurology ↔ AI: The Bridge</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --neuro: #2E5090;
+  --neuro-light: #4A7BC7;
+  --neuro-dark: #1A3260;
+  --neuro-glow: rgba(46,80,144,0.3);
+  --ai: #D4541A;
+  --ai-light: #E8764A;
+  --ai-dark: #9C3A0E;
+  --ai-glow: rgba(212,84,26,0.3);
+  --bridge: #6B4C9A;
+  --bridge-light: #8B6EBE;
+  --bridge-dark: #4A3070;
+  --green: #2D8B46;
+  --alarm: #C41E3A;
+  --alarm-glow: rgba(196,30,58,0.5);
+  --bg: #0A0E17;
+  --bg-card: #111827;
+  --bg-elevated: #1A2235;
+  --text: #E8E6E1;
+  --text-dim: #8B95A8;
+  --text-bright: #FFFFFF;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── UTILITY ─── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* ─── SCROLL REVEAL ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ─── SECTION COMMON ─── */
+section {
+  padding: 8rem 0;
+  position: relative;
+}
+section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 80px;
+  background: linear-gradient(to bottom, transparent, var(--text-dim), transparent);
+  opacity: 0.3;
+}
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 1rem;
+}
+.section-label.neuro { color: var(--neuro-light); }
+.section-label.ai { color: var(--ai-light); }
+.section-label.bridge { color: var(--bridge-light); }
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 0.75rem;
+}
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  max-width: 700px;
+  margin-bottom: 3rem;
+}
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 2rem;
+}
+#hero::before { display: none; }
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 20%, rgba(46,80,144,0.15), transparent),
+    radial-gradient(ellipse 60% 50% at 70% 70%, rgba(212,84,26,0.1), transparent),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(107,76,154,0.08), transparent);
+  z-index: 0;
+}
+
+/* EEG line animation */
+.eeg-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.12;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--neuro-light);
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeUp 1s 0.3s forwards;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.08;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 1s 0.5s forwards;
+}
+.hero-title .num {
+  background: linear-gradient(135deg, var(--ai), var(--ai-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--text-dim);
+  max-width: 640px;
+  margin: 0 auto 3.5rem;
+  opacity: 0;
+  animation: fadeUp 1s 0.7s forwards;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  opacity: 0;
+  animation: fadeUp 1s 0.9s forwards;
+}
+.stat-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 4px 24px rgba(0,0,0,0.3),
+    0 1px 2px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.4),
+    0 1px 2px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.stat-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+.stat-card:nth-child(1) .stat-number { color: var(--ai); }
+.stat-card:nth-child(2) .stat-number { color: var(--bridge-light); }
+.stat-card:nth-child(3) .stat-number { color: var(--neuro-light); }
+.stat-unit {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+.stat-context {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: fadeUp 1s 1.5s forwards;
+}
+.scroll-hint span {
+  display: block;
+  width: 2px;
+  height: 30px;
+  background: linear-gradient(to bottom, var(--text-dim), transparent);
+  margin: 0 auto;
+  animation: scrollPulse 2s infinite;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 0.8; transform: scaleY(1); }
+}
+
+/* ─── SCENARIO OPENER ─── */
+#scenario {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(46,80,144,0.06) 50%, var(--bg) 100%);
+}
+.scenario-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(46,80,144,0.2);
+  border-radius: 20px;
+  padding: 3rem;
+  max-width: 800px;
+  margin: 0 auto;
+  box-shadow:
+    0 8px 40px rgba(0,0,0,0.4),
+    0 2px 8px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(46,80,144,0.1);
+}
+.scenario-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--neuro), var(--neuro-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 16px var(--neuro-glow);
+  font-size: 1.5rem;
+}
+.scenario-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+.scenario-text em {
+  color: var(--alarm);
+  font-style: normal;
+  font-weight: 700;
+}
+.scenario-context {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding-top: 1.5rem;
+}
+
+/* ─── CAPABILITIES ─── */
+#capabilities {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(212,84,26,0.04) 50%, var(--bg) 100%);
+}
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.cap-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow:
+    0 4px 20px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+  transition: transform 0.3s, border-color 0.3s;
+}
+.cap-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(46,80,144,0.3);
+}
+.cap-icon {
+  font-size: 2rem;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+.cap-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.cap-analogy {
+  font-size: 0.75rem;
+  color: var(--neuro-light);
+  font-style: italic;
+}
+
+/* ─── NERVOUS SYSTEM DIAGRAM ─── */
+#nervous-system {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(107,76,154,0.06) 50%, var(--bg) 100%);
+}
+.ns-diagram {
+  position: relative;
+  max-width: 900px;
+  margin: 3rem auto 0;
+}
+.ns-center {
+  background: linear-gradient(135deg, var(--bridge-dark), var(--bridge));
+  border-radius: 24px;
+  padding: 2.5rem;
+  text-align: center;
+  max-width: 400px;
+  margin: 0 auto;
+  box-shadow:
+    0 8px 40px rgba(107,76,154,0.3),
+    0 2px 8px rgba(0,0,0,0.3),
+    0 0 80px rgba(107,76,154,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+  position: relative;
+  z-index: 2;
+}
+.ns-center h3 { color: var(--text-bright); margin-bottom: 0.25rem; font-size: 1.4rem; }
+.ns-center .ns-neuro-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 1rem;
+}
+.ns-center p { font-size: 0.85rem; color: rgba(255,255,255,0.8); }
+
+.ns-pathways {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.ns-path {
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 4px 24px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.ns-path.afferent {
+  background: linear-gradient(180deg, rgba(46,80,144,0.15), var(--bg-card));
+  border: 1px solid rgba(46,80,144,0.2);
+}
+.ns-path.efferent {
+  background: linear-gradient(180deg, rgba(212,84,26,0.15), var(--bg-card));
+  border: 1px solid rgba(212,84,26,0.2);
+}
+.ns-path-direction {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.ns-path.afferent .ns-path-direction { color: var(--neuro-light); }
+.ns-path.efferent .ns-path-direction { color: var(--ai-light); }
+.ns-path h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+.ns-path .neuro-name { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1rem; font-style: italic; }
+.ns-path .specs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.ns-path .spec-item {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+}
+.ns-path .spec-item span:last-child { color: var(--text); }
+.ns-path .analogy {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding-top: 1rem;
+  line-height: 1.6;
+}
+
+.ns-connection {
+  text-align: center;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: rgba(255,255,255,0.02);
+  border-radius: 12px;
+  border: 1px dashed rgba(255,255,255,0.08);
+}
+.ns-connection .conn-label {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.ns-connection .conn-neuro {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--bridge-light);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.ns-connection p { font-size: 0.85rem; color: var(--text-dim); max-width: 600px; margin: 0 auto; }
+
+/* ─── THREE CIRCUITS ─── */
+#circuits {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(46,80,144,0.04) 50%, var(--bg) 100%);
+}
+.circuits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.circuit-card {
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 2rem;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.3),
+    0 2px 4px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+  transition: transform 0.3s, box-shadow 0.3s;
+  display: flex;
+  flex-direction: column;
+}
+.circuit-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 16px 48px rgba(0,0,0,0.4),
+    0 2px 4px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.circuit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+  width: fit-content;
+}
+.circuit-card:nth-child(1) .circuit-badge {
+  background: rgba(46,80,144,0.15);
+  color: var(--neuro-light);
+  border: 1px solid rgba(46,80,144,0.3);
+}
+.circuit-card:nth-child(2) .circuit-badge {
+  background: rgba(107,76,154,0.15);
+  color: var(--bridge-light);
+  border: 1px solid rgba(107,76,154,0.3);
+}
+.circuit-card:nth-child(3) .circuit-badge {
+  background: rgba(196,30,58,0.15);
+  color: var(--alarm);
+  border: 1px solid rgba(196,30,58,0.3);
+}
+.circuit-card h3 { font-size: 1.2rem; }
+.circuit-neuro-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  margin-bottom: 1.25rem;
+}
+.circuit-section {
+  margin-bottom: 1.25rem;
+}
+.circuit-section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.5rem;
+}
+.circuit-section-label.tech { color: var(--ai-light); }
+.circuit-section-label.neuro { color: var(--neuro-light); }
+.circuit-section-label.ionm { color: var(--bridge-light); }
+.circuit-section p {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.circuit-params {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.circuit-param {
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+.circuit-param .param-label {
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.circuit-param .param-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ─── USED VS NOT ─── */
+#used-vs-not {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(45,139,70,0.04) 30%, rgba(90,90,90,0.04) 70%, var(--bg) 100%);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+.comp-column {
+  border-radius: 20px;
+  padding: 2rem;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.comp-column.used {
+  background: linear-gradient(180deg, rgba(45,139,70,0.08), var(--bg-card));
+  border-color: rgba(45,139,70,0.2);
+}
+.comp-column.not-used {
+  background: linear-gradient(180deg, rgba(139,149,168,0.05), var(--bg-card));
+  border-color: rgba(139,149,168,0.1);
+}
+.comp-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 1.25rem;
+}
+.comp-column.used .comp-header { color: var(--green); }
+.comp-column.not-used .comp-header { color: var(--text-dim); }
+
+.comp-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.comp-item:last-child { border-bottom: none; }
+.comp-item-tech {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+.comp-item-role {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 0.25rem;
+}
+.comp-item-analogy {
+  font-size: 0.75rem;
+  font-style: italic;
+}
+.comp-column.used .comp-item-analogy { color: var(--neuro-light); }
+.comp-column.not-used .comp-item-analogy { color: var(--text-dim); }
+.comp-column.not-used .comp-item-tech { color: var(--text-dim); }
+
+.verdict-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+  border: 1px solid rgba(107,76,154,0.2);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.3),
+    0 0 60px rgba(107,76,154,0.08);
+}
+.verdict-card p {
+  font-size: 1.05rem;
+  margin-bottom: 1rem;
+}
+.verdict-card .neuro-frame {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--neuro-light);
+}
+
+/* ─── BUILD PROCESS ─── */
+#build-process {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(212,84,26,0.04) 50%, var(--bg) 100%);
+}
+.build-timeline {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.build-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 40px;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--neuro), var(--bridge), var(--ai));
+  opacity: 0.3;
+}
+.build-step {
+  position: relative;
+  padding-left: 90px;
+  margin-bottom: 3rem;
+}
+.build-step:last-child { margin-bottom: 0; }
+.build-step-num {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  z-index: 1;
+  box-shadow:
+    0 4px 16px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.build-step:nth-child(1) .build-step-num { background: linear-gradient(135deg, var(--neuro), var(--neuro-dark)); }
+.build-step:nth-child(2) .build-step-num { background: linear-gradient(135deg, var(--bridge), var(--bridge-dark)); }
+.build-step:nth-child(3) .build-step-num { background: linear-gradient(135deg, var(--ai), var(--ai-dark)); }
+
+.build-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.build-phase {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.build-step:nth-child(1) .build-phase { color: var(--neuro-light); }
+.build-step:nth-child(2) .build-phase { color: var(--bridge-light); }
+.build-step:nth-child(3) .build-phase { color: var(--ai-light); }
+.build-card h3 { margin-bottom: 0.5rem; }
+.build-card .neuro-phase {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-dim);
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.build-card .description { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 1rem; }
+.build-card .neuro-desc { font-size: 0.85rem; color: var(--neuro-light); font-style: italic; }
+.build-meta {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+.build-meta-item {
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+}
+.build-meta-item span { color: var(--text-dim); }
+
+/* Approaches sub-table */
+.approaches {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.approach {
+  background: rgba(255,255,255,0.02);
+  border-radius: 10px;
+  padding: 1rem;
+  border: 1px solid rgba(255,255,255,0.04);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.approach.selected {
+  border-color: rgba(45,139,70,0.3);
+  background: rgba(45,139,70,0.05);
+}
+.approach-name { font-weight: 600; font-size: 0.9rem; }
+.approach-analogy { font-size: 0.75rem; color: var(--neuro-light); font-style: italic; grid-column: 1 / -1; }
+.approach-verdict {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.approach.selected .approach-verdict { color: var(--green); }
+.approach:not(.selected) .approach-verdict { color: var(--text-dim); }
+.approach-stats {
+  display: flex;
+  gap: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+/* ─── KL DIVERGENCE EXPLAINER ─── */
+#kl-divergence {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(107,76,154,0.06) 50%, var(--bg) 100%);
+}
+.concepts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.concept-card {
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 2.5rem;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow:
+    0 8px 40px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+  position: relative;
+  overflow: hidden;
+}
+.concept-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+.concept-card:nth-child(1)::before { background: linear-gradient(90deg, var(--neuro), transparent); }
+.concept-card:nth-child(2)::before { background: linear-gradient(90deg, var(--alarm), transparent); }
+.concept-card:nth-child(3)::before { background: linear-gradient(90deg, var(--bridge), transparent); }
+
+.concept-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 0.5rem;
+}
+.concept-card:nth-child(1) .concept-name { color: var(--neuro-light); }
+.concept-card:nth-child(2) .concept-name { color: var(--alarm); }
+.concept-card:nth-child(3) .concept-name { color: var(--bridge-light); }
+
+.concept-formal {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 1.25rem;
+}
+.concept-formula {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.05);
+  color: var(--text-bright);
+  overflow-x: auto;
+}
+.concept-formula-readable {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+.concept-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+.concept-panel {
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.concept-panel.neuro-panel {
+  background: rgba(46,80,144,0.08);
+  border-color: rgba(46,80,144,0.15);
+}
+.concept-panel.ai-panel {
+  background: rgba(212,84,26,0.08);
+  border-color: rgba(212,84,26,0.15);
+}
+.concept-panel-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.5rem;
+}
+.concept-panel.neuro-panel .concept-panel-label { color: var(--neuro-light); }
+.concept-panel.ai-panel .concept-panel-label { color: var(--ai-light); }
+.concept-panel p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; }
+
+/* ─── KL TIMELINE CHART ─── */
+#kl-timeline {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(196,30,58,0.04) 50%, var(--bg) 100%);
+}
+.timeline-chart {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  height: 400px;
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 2rem 2rem 4rem;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03);
+  overflow: visible;
+}
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.timeline-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.tl-event {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  transition: transform 0.3s, border-color 0.3s;
+}
+.tl-event:hover {
+  transform: translateY(-2px);
+}
+.tl-event.alarm {
+  border-color: rgba(196,30,58,0.4);
+  box-shadow: 0 4px 24px rgba(196,30,58,0.15), 0 0 40px rgba(196,30,58,0.05);
+  animation: alarmPulse 3s infinite;
+}
+@keyframes alarmPulse {
+  0%, 100% { box-shadow: 0 4px 24px rgba(196,30,58,0.15), 0 0 40px rgba(196,30,58,0.05); }
+  50% { box-shadow: 0 4px 32px rgba(196,30,58,0.25), 0 0 60px rgba(196,30,58,0.1); }
+}
+.tl-event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.tl-event-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+.tl-event-kl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.tl-event-kl.low { background: rgba(45,139,70,0.15); color: var(--green); }
+.tl-event-kl.moderate { background: rgba(212,84,26,0.15); color: var(--ai-light); }
+.tl-event-kl.high { background: rgba(196,30,58,0.15); color: var(--alarm); }
+.tl-event-kl.zero { background: rgba(255,255,255,0.05); color: var(--text-dim); }
+.tl-event-label { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem; }
+.tl-event.alarm .tl-event-label { color: var(--alarm); }
+.tl-event-transcript {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(0,0,0,0.2);
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.tl-event-ionm {
+  font-size: 0.75rem;
+  color: var(--neuro-light);
+  font-style: italic;
+}
+
+/* ─── IONM MIRROR ─── */
+#ionm-mirror {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(46,80,144,0.04) 30%, rgba(212,84,26,0.04) 70%, var(--bg) 100%);
+}
+.mirror-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-bottom: 2rem;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+.mirror-panel {
+  padding: 2.5rem 2rem;
+}
+.mirror-panel.neuro {
+  background: linear-gradient(135deg, rgba(46,80,144,0.12), var(--bg-card));
+  border-right: 1px solid rgba(255,255,255,0.05);
+}
+.mirror-panel.ai {
+  background: linear-gradient(135deg, rgba(212,84,26,0.12), var(--bg-card));
+}
+.mirror-panel-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.mirror-panel.neuro .mirror-panel-header { color: var(--neuro-light); }
+.mirror-panel.ai .mirror-panel-header { color: var(--ai-light); }
+
+.mirror-step {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  align-items: flex-start;
+}
+.mirror-step:last-child { margin-bottom: 0; }
+.mirror-step-num {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 0.8rem;
+}
+.mirror-panel.neuro .mirror-step-num {
+  background: linear-gradient(135deg, var(--neuro), var(--neuro-dark));
+  box-shadow: 0 2px 8px var(--neuro-glow);
+}
+.mirror-panel.ai .mirror-step-num {
+  background: linear-gradient(135deg, var(--ai), var(--ai-dark));
+  box-shadow: 0 2px 8px var(--ai-glow);
+}
+.mirror-step-action { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.2rem; }
+.mirror-step-detail { font-size: 0.8rem; color: var(--text-dim); line-height: 1.5; }
+
+.mirror-bridge {
+  background: linear-gradient(135deg, var(--bridge-dark), var(--bridge));
+  border-radius: 16px;
+  padding: 2.5rem;
+  text-align: center;
+  box-shadow:
+    0 8px 40px rgba(107,76,154,0.3),
+    0 0 80px rgba(107,76,154,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.mirror-bridge .bridge-main {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--text-bright);
+  margin-bottom: 1rem;
+}
+.mirror-bridge .bridge-detail {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.7);
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ─── ROSETTA STONE ─── */
+#rosetta {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(107,76,154,0.06) 50%, var(--bg) 100%);
+}
+.rosetta-table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+.rosetta-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.5rem;
+}
+.rosetta-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.rosetta-table th:nth-child(1) { color: var(--neuro-light); }
+.rosetta-table th:nth-child(2) { color: var(--bridge-light); }
+.rosetta-table th:nth-child(3) { color: var(--ai-light); }
+.rosetta-table td {
+  padding: 1rem;
+  font-size: 0.85rem;
+  vertical-align: top;
+}
+.rosetta-table tbody tr {
+  background: var(--bg-card);
+  transition: transform 0.2s;
+}
+.rosetta-table tbody tr:hover {
+  transform: scale(1.005);
+}
+.rosetta-table tbody tr td:first-child {
+  border-radius: 12px 0 0 12px;
+  border-left: 3px solid var(--neuro);
+}
+.rosetta-table tbody tr td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+.rosetta-term {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.rosetta-def {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+td.rosetta-bridge {
+  background: rgba(107,76,154,0.06);
+  font-style: italic;
+  color: var(--bridge-light);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 200px;
+}
+
+/* ─── CLINICAL SCENARIOS ─── */
+#clinical {
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(46,80,144,0.04) 50%, var(--bg) 100%);
+}
+.clinical-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.clinical-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  display: grid;
+  grid-template-columns: 1fr 120px 120px;
+  gap: 1.5rem;
+  align-items: center;
+  transition: transform 0.3s;
+}
+.clinical-card:hover { transform: translateX(4px); }
+.clinical-card.alarm-card {
+  border-color: rgba(196,30,58,0.3);
+  box-shadow: 0 4px 20px rgba(196,30,58,0.1);
+}
+.clinical-scenario-text { font-size: 0.9rem; line-height: 1.5; }
+.clinical-scenario-text strong { display: block; margin-bottom: 0.25rem; }
+.clinical-feeling {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.clinical-card.alarm-card .clinical-feeling { color: var(--alarm); }
+.clinical-kl {
+  text-align: center;
+}
+.clinical-kl-bar {
+  height: 6px;
+  border-radius: 3px;
+  margin-bottom: 0.4rem;
+}
+.clinical-kl-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ─── CLOSING ─── */
+#closing {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(107,76,154,0.1), transparent);
+}
+#closing::before { display: none; }
+.closing-content {
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+}
+.closing-content p {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  line-height: 1.8;
+  margin-bottom: 2rem;
+  color: var(--text-dim);
+}
+.closing-content p.emphasis {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 900;
+  color: var(--text-bright);
+  margin-bottom: 2.5rem;
+}
+.closing-content p.emphasis.bridge-text {
+  background: linear-gradient(135deg, var(--neuro-light), var(--bridge-light), var(--ai-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.final-line {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  font-style: italic;
+  color: var(--bridge-light);
+  margin-top: 3rem;
+  padding-top: 3rem;
+  border-top: 1px solid rgba(107,76,154,0.3);
+}
+
+/* ─── REFERENCES ─── */
+#references {
+  padding: 4rem 0;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+.ref-card {
+  background: rgba(255,255,255,0.02);
+  border-radius: 10px;
+  padding: 1.25rem;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+.ref-citation {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--bridge-light);
+  margin-bottom: 0.4rem;
+}
+.ref-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+.ref-journal { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.25rem; }
+.ref-relevance { font-size: 0.7rem; color: var(--text-dim); font-style: italic; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .hero-stats { grid-template-columns: 1fr; gap: 1rem; }
+  .ns-pathways { grid-template-columns: 1fr; }
+  .circuits-grid { grid-template-columns: 1fr; }
+  .comparison { grid-template-columns: 1fr; }
+  .mirror-panels { grid-template-columns: 1fr; }
+  .mirror-panel.neuro { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .clinical-card { grid-template-columns: 1fr; gap: 0.75rem; }
+  .concept-panels { grid-template-columns: 1fr; }
+  .rosetta-table { font-size: 0.8rem; }
+}
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 2rem 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  border-top: 1px solid rgba(255,255,255,0.03);
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════ HERO ════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <canvas class="eeg-canvas" id="eegCanvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">For Brian, MD &mdash; Neurologist &amp; Intraoperative Neurophysiologist</div>
+    <h1 class="hero-title"><span class="num">255</span> Lines of Code.<br>No Engineering Team.<br>One Conversation.</h1>
+    <p class="hero-subtitle">A real-time AI that sees your screen and talks to you &mdash; built the way you monitor a surgery.</p>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-number">255</div>
+        <div class="stat-unit">lines of Python</div>
+        <div class="stat-context">Total code in the working demo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">1</div>
+        <div class="stat-unit">conversation with Claude</div>
+        <div class="stat-context">From concept to working prototype</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">4</div>
+        <div class="stat-unit">technologies used</div>
+        <div class="stat-context">Python, WebSocket, API key, screenshot</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint"><span></span></div>
+</section>
+
+<!-- ════════════ SCENARIO ════════════ -->
+<section id="scenario">
+  <div class="container">
+    <div class="scenario-card reveal">
+      <div class="scenario-icon">&#129504;</div>
+      <div class="section-label neuro">The Clinical Scenario</div>
+      <p class="scenario-text">
+        A patient is undergoing resection of a brain tumor near the motor cortex. You have placed subdermal needle electrodes and established baselines for SSEPs, MEPs, and EMG. The waveforms are stable. The surgeon begins resection. You are watching the screen, comparing every new acquisition to baseline, waiting for the moment something changes.<br><br>
+        Forty minutes in, the left SSEP amplitude drops <em>70%</em>. Your prior &mdash; "baseline stable, surgery proceeding normally" &mdash; is violated. The prediction error is massive. You don't need to compute a formula. You <em>feel</em> the alarm. You call the surgeon.<br><br>
+        That feeling &mdash; the instant recognition that reality has diverged from expectation &mdash; is <strong>KL divergence</strong>. You've been computing it your entire career. You just didn't have that name for it.
+      </p>
+      <div class="scenario-context">
+        This document will show you that every concept behind the AI you saw on that video call &mdash; the one that made you say <em>"Oh, it's... shit. They're recording us."</em> &mdash; maps directly to something you already understand from neurophysiology.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CAPABILITIES ════════════ -->
+<section id="capabilities">
+  <div class="container">
+    <div class="section-label ai reveal">What You Witnessed</div>
+    <h2 class="reveal">What the Script Could Do</h2>
+    <p class="subtitle reveal">Five capabilities. Each one maps to something on your IONM machine.</p>
+    <div class="cap-grid" id="capGrid"></div>
+  </div>
+</section>
+
+<!-- ════════════ NERVOUS SYSTEM ════════════ -->
+<section id="nervous-system">
+  <div class="container">
+    <div class="section-label bridge reveal">Architecture</div>
+    <h2 class="reveal">The Architecture Is a Nervous System</h2>
+    <p class="subtitle reveal">Three parallel pathways &mdash; two afferent, one efferent &mdash; connected through a central processing hub.</p>
+    <div class="ns-diagram">
+      <div class="ns-center reveal">
+        <h3>GPT-4o</h3>
+        <div class="ns-neuro-label">Central Processing &mdash; Cortex</div>
+        <p>Processes raw audio waveforms and images simultaneously. Operates on raw signal, like real-time IONM &mdash; not read-later EEG.</p>
+      </div>
+      <div class="ns-pathways">
+        <div class="ns-path afferent reveal reveal-delay-1">
+          <div class="ns-path-direction">&#8593; Afferent &mdash; Inbound</div>
+          <h4>Microphone Stream</h4>
+          <div class="neuro-name">Auditory Pathway</div>
+          <div class="specs">
+            <div class="spec-item"><span>Sample Rate</span><span>24,000 Hz</span></div>
+            <div class="spec-item"><span>Chunk</span><span>60ms</span></div>
+            <div class="spec-item"><span>Encoding</span><span>PCM16</span></div>
+            <div class="spec-item"><span>Mode</span><span>Continuous</span></div>
+          </div>
+          <div class="analogy">Continuous audio acquisition. The server performs VAD &mdash; segmenting speech from silence, the same task auditory cortex performs.</div>
+        </div>
+        <div class="ns-path afferent reveal reveal-delay-2">
+          <div class="ns-path-direction">&#8593; Afferent &mdash; Inbound</div>
+          <h4>Screenshot Loop</h4>
+          <div class="neuro-name">Visual Pathway</div>
+          <div class="specs">
+            <div class="spec-item"><span>Sample Rate</span><span>0.2 Hz</span></div>
+            <div class="spec-item"><span>Format</span><span>JPEG</span></div>
+            <div class="spec-item"><span>Source</span><span>screencapture</span></div>
+            <div class="spec-item"><span>Mode</span><span>Periodic</span></div>
+          </div>
+          <div class="analogy">Low-frequency sampling that captures state, not motion. Think slow cortical potential. The electrode is a one-line terminal command.</div>
+        </div>
+        <div class="ns-path efferent reveal reveal-delay-3">
+          <div class="ns-path-direction">&#8595; Efferent &mdash; Outbound</div>
+          <h4>Response Loop</h4>
+          <div class="neuro-name">Motor Output</div>
+          <div class="specs">
+            <div class="spec-item"><span>Audio</span><span>PCM16 @ 24kHz</span></div>
+            <div class="spec-item"><span>Prebuffer</span><span>150ms</span></div>
+            <div class="spec-item"><span>Text</span><span>Real-time</span></div>
+          </div>
+          <div class="analogy">The model's motor response to integrated sensory input. Audio buffered before playback &mdash; like the delay between cortical command and muscle activation.</div>
+        </div>
+      </div>
+      <div class="ns-connection reveal">
+        <div class="conn-label">Single WebSocket</div>
+        <div class="conn-neuro">= Mixed Nerve</div>
+        <p>One persistent bidirectional connection carries all signal types. Like a mixed nerve carrying both motor and sensory fibers in a single bundle.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ THREE CIRCUITS ════════════ -->
+<section id="circuits">
+  <div class="container">
+    <div class="section-label neuro reveal">Neural Circuits</div>
+    <h2 class="reveal">Three Critical Circuits</h2>
+    <p class="subtitle reveal">Each mechanism in the code has a direct neurophysiology equivalent.</p>
+    <div class="circuits-grid" id="circuitsGrid"></div>
+  </div>
+</section>
+
+<!-- ════════════ USED VS NOT ════════════ -->
+<section id="used-vs-not">
+  <div class="container">
+    <div class="section-label reveal">Scope</div>
+    <h2 class="reveal">What Was Used vs. What Was NOT Used</h2>
+    <p class="subtitle reveal">The demo was radically simpler than the full platform sitting in the same repository.</p>
+    <div class="comparison" id="comparisonGrid"></div>
+    <div class="verdict-card reveal">
+      <p>The entire demo ran on <strong>4 technologies</strong>: Python, a WebSocket, an API key, and a screenshot command.</p>
+      <div class="neuro-frame">"You don't need an MRI machine, PET scanner, and 256-channel EEG to check a reflex. Sometimes a reflex hammer is the right tool. This was a reflex hammer."</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ BUILD PROCESS ════════════ -->
+<section id="build-process">
+  <div class="container">
+    <div class="section-label ai reveal">Creation</div>
+    <h2 class="reveal">From Nothing to Demo in 255 Lines</h2>
+    <p class="subtitle reveal">How Claude built the application &mdash; mapped to a surgical case.</p>
+    <div class="build-timeline" id="buildTimeline"></div>
+  </div>
+</section>
+
+<!-- ════════════ KL DIVERGENCE ════════════ -->
+<section id="kl-divergence">
+  <div class="container">
+    <div class="section-label bridge reveal">Information Theory</div>
+    <h2 class="reveal">Priors, Surprise &amp; KL Divergence</h2>
+    <p class="subtitle reveal">The math you already do intuitively every time you compare a waveform to baseline.</p>
+    <div class="concepts-grid" id="conceptsGrid"></div>
+  </div>
+</section>
+
+<!-- ════════════ KL TIMELINE ════════════ -->
+<section id="kl-timeline">
+  <div class="container">
+    <div class="section-label reveal" style="color:var(--alarm)">Your Conversation</div>
+    <h2 class="reveal">Brian's Conversation &mdash; Mapped as KL Divergence</h2>
+    <p class="subtitle reveal">Every moment in the transcript, scored by how much the belief had to shift.</p>
+    <div class="timeline-chart reveal">
+      <canvas class="chart-canvas" id="klChart"></canvas>
+    </div>
+    <div class="timeline-events" id="timelineEvents"></div>
+  </div>
+</section>
+
+<!-- ════════════ IONM MIRROR ════════════ -->
+<section id="ionm-mirror">
+  <div class="container">
+    <div class="section-label bridge reveal">The Parallel</div>
+    <h2 class="reveal">Building Software the Way You Monitor a Surgery</h2>
+    <p class="subtitle reveal">Side by side. Same structure. Different domain.</p>
+    <div class="mirror-panels reveal" id="mirrorPanels"></div>
+    <div class="mirror-bridge reveal">
+      <div class="bridge-main">The human is the surgeon. Claude is the neurophysiologist. The codebase is the patient.</div>
+      <div class="bridge-detail">Just as you don't need to understand neurosurgery to do IONM &mdash; you need to understand neurophysiology &mdash; Claude doesn't need to understand the business purpose to build software. It needs to understand the technical physiology: how signals flow, where latency accumulates, what feedback loops emerge, when thresholds are crossed.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ ROSETTA STONE ════════════ -->
+<section id="rosetta">
+  <div class="container">
+    <div class="section-label bridge reveal">Translation</div>
+    <h2 class="reveal">The Rosetta Stone: Neurology &#8596; AI</h2>
+    <p class="subtitle reveal">Every concept has a direct equivalent. The gap is jargon, not understanding.</p>
+    <div class="rosetta-table-wrap reveal">
+      <table class="rosetta-table" id="rosettaTable"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CLINICAL SCENARIOS ════════════ -->
+<section id="clinical">
+  <div class="container">
+    <div class="section-label neuro reveal">Proof</div>
+    <h2 class="reveal">KL Divergence in Your Daily Practice</h2>
+    <p class="subtitle reveal">You already compute this. Here's the proof.</p>
+    <div class="clinical-cards" id="clinicalCards"></div>
+  </div>
+</section>
+
+<!-- ════════════ CLOSING ════════════ -->
+<section id="closing">
+  <div class="container">
+    <div class="closing-content">
+      <p class="reveal">You said you don't understand technology. But you understand signal acquisition, real-time processing, prediction error, baseline comparison, threshold detection, feedback suppression, and multimodal integration.</p>
+      <p class="emphasis reveal reveal-delay-1">That IS the technology.</p>
+      <p class="reveal reveal-delay-2">The 255-line script that surprised you on that video call is a nervous system. Two afferent pathways, one efferent pathway, sensory gating, efference copy, and a central processor that updates its beliefs in real time based on incoming evidence.</p>
+      <p class="reveal reveal-delay-3">It was built from nothing &mdash; by a human having a conversation with an AI assistant named Claude. The human was the surgeon. Claude was the neurophysiologist.</p>
+      <p class="emphasis bridge-text reveal reveal-delay-4">The gap between neurology and AI is not a gap. It's a translation.</p>
+      <div class="final-line reveal reveal-delay-5">You already understand. You just didn't have the Rosetta Stone yet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ REFERENCES ════════════ -->
+<section id="references">
+  <div class="container">
+    <div class="section-label reveal">References</div>
+    <div class="ref-grid" id="refGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">Built with Claude &mdash; Anthropic's AI coding assistant. Data source: neurology-ai.json</div>
+</footer>
+
+<script>
+// ─── Load JSON and build dynamic sections ───
+fetch('neurology-ai.json')
+  .then(r => r.json())
+  .then(data => {
+    buildCapabilities(data.section_2_what_brian_saw);
+    buildCircuits(data.section_4_three_circuits);
+    buildComparison(data.section_5_used_vs_not_used);
+    buildTimeline(data.section_6_build_process);
+    buildConcepts(data.section_7_kl_divergence);
+    buildKLTimeline(data.section_8_conversation_timeline);
+    buildMirror(data.section_9_ionm_analogy);
+    buildRosetta(data.section_10_rosetta_stone);
+    buildClinical(data.section_11_clinical_analogy_table);
+    buildRefs(data.references);
+    initScrollReveal();
+  })
+  .catch(() => {
+    // Fallback: still init reveals for static content
+    initScrollReveal();
+  });
+
+const icons = { eye: '&#128065;', microphone: '&#127908;', brain: '&#129504;', speaker: '&#128266;', transcript: '&#128196;' };
+
+function buildCapabilities(d) {
+  const grid = document.getElementById('capGrid');
+  d.capabilities_observed.forEach((c, i) => {
+    grid.innerHTML += `<div class="cap-card reveal reveal-delay-${i+1}">
+      <span class="cap-icon">${icons[c.icon]||'&#9881;'}</span>
+      <div class="cap-label">${c.label}</div>
+      <div class="cap-analogy">${c.neuro_analogy}</div>
+    </div>`;
+  });
+}
+
+function buildCircuits(d) {
+  const grid = document.getElementById('circuitsGrid');
+  d.cards.forEach((c, i) => {
+    const paramsHTML = c.parameters ? Object.entries(c.parameters).map(([k,v]) =>
+      `<div class="circuit-param"><div class="param-label">${k.replace(/_/g,' ')}</div><div class="param-value">${v}</div></div>`
+    ).join('') : (c.sequence ? c.sequence.map((s,j) =>
+      `<div class="circuit-param" style="grid-column:1/-1"><div class="param-label">Step ${j+1}</div><div class="param-value">${s}</div></div>`
+    ).join('') : '');
+
+    grid.innerHTML += `<div class="circuit-card reveal reveal-delay-${i+1}">
+      <div class="circuit-badge">${c.title}</div>
+      <h3>${c.title}</h3>
+      <div class="circuit-neuro-title">${c.neuro_title}</div>
+      <div class="circuit-section"><div class="circuit-section-label tech">How it works in code</div><p>${c.ai_explanation}</p></div>
+      <div class="circuit-section"><div class="circuit-section-label neuro">Neuroscience equivalent</div><p>${c.neuro_explanation}</p></div>
+      <div class="circuit-section"><div class="circuit-section-label ionm">Your IONM equivalent</div><p>${c.your_ionm_equivalent}</p></div>
+      <div class="circuit-params">${paramsHTML}</div>
+    </div>`;
+  });
+}
+
+function buildComparison(d) {
+  const grid = document.getElementById('comparisonGrid');
+  let usedHTML = d.used.items.map(i =>
+    `<div class="comp-item"><div class="comp-item-tech">${i.technology}</div><div class="comp-item-role">${i.role||i.complexity||''}</div><div class="comp-item-analogy">${i.neuro_analogy}</div></div>`
+  ).join('');
+  let notHTML = d.not_used.items.map(i =>
+    `<div class="comp-item"><div class="comp-item-tech">${i.technology}</div><div class="comp-item-role">${i.what_it_is} &mdash; ${i.scale}</div><div class="comp-item-analogy">${i.why_not_needed}</div></div>`
+  ).join('');
+  grid.innerHTML = `
+    <div class="comp-column used reveal"><div class="comp-header">&#10003; Used in Demo</div>${usedHTML}</div>
+    <div class="comp-column not-used reveal reveal-delay-1"><div class="comp-header">&#10007; Not Used (Exists in Repo)</div>${notHTML}</div>
+  `;
+}
+
+function buildTimeline(d) {
+  const tl = document.getElementById('buildTimeline');
+  d.steps.forEach((s, i) => {
+    let inner = `<div class="build-phase">${s.phase}</div><h3>${s.title}</h3>
+      <div class="neuro-phase">${s.neuro_phase}: ${s.neuro_description}</div>
+      <div class="description">${s.description}</div>`;
+    if (s.approaches) {
+      inner += '<div class="approaches">' + s.approaches.map(a =>
+        `<div class="approach ${a.verdict.startsWith('SELECTED')?'selected':''}">
+          <div class="approach-name">${a.name}</div>
+          <div class="approach-stats"><span>+${a.added_lines} lines</span><span>${a.latency_ms}ms</span><span>${a.cost_per_min}/min</span></div>
+          <div class="approach-analogy">${a.neuro_analogy}</div>
+          <div class="approach-verdict">${a.verdict}</div>
+        </div>`
+      ).join('') + '</div>';
+    }
+    if (s.key_decisions) {
+      inner += '<div class="build-meta">' + s.key_decisions.map(d =>
+        `<div class="build-meta-item">${d}</div>`
+      ).join('') + '</div>';
+    }
+    inner += `<div class="build-meta"><div class="build-meta-item"><span>LOC:</span> ${s.lines_of_code}</div><div class="build-meta-item"><span>Deps:</span> ${s.dependencies}</div></div>`;
+    tl.innerHTML += `<div class="build-step reveal reveal-delay-${i+1}"><div class="build-step-num">${s.step}</div><div class="build-card">${inner}</div></div>`;
+  });
+}
+
+function buildConcepts(d) {
+  const grid = document.getElementById('conceptsGrid');
+  d.concepts.forEach((c, i) => {
+    grid.innerHTML += `<div class="concept-card reveal reveal-delay-${i+1}">
+      <div class="concept-name">${c.concept}</div>
+      <div class="concept-formal">${c.formal_definition}</div>
+      <div class="concept-formula">${c.formula}</div>
+      ${c.formula_readable ? `<div class="concept-formula-readable">${c.formula_readable}</div>` : ''}
+      <div class="concept-panels">
+        <div class="concept-panel neuro-panel"><div class="concept-panel-label">In Neurophysiology</div><p>${c.neuro_translation}</p></div>
+        <div class="concept-panel ai-panel"><div class="concept-panel-label">In the AI System</div><p>${c.ai_example}</p></div>
+      </div>
+      ${c.friston_connection ? `<div style="margin-top:1.25rem;padding:1rem;background:rgba(107,76,154,0.08);border-radius:10px;border:1px solid rgba(107,76,154,0.15);font-size:0.85rem;color:var(--bridge-light);line-height:1.6;font-style:italic">${c.friston_connection}</div>` : ''}
+    </div>`;
+  });
+}
+
+function buildKLTimeline(d) {
+  const el = document.getElementById('timelineEvents');
+  d.events.forEach((e, i) => {
+    const klClass = e.kl_magnitude >= 0.8 ? 'high' : e.kl_magnitude >= 0.3 ? 'moderate' : e.kl_magnitude > 0.05 ? 'low' : 'zero';
+    el.innerHTML += `<div class="tl-event ${e.is_alarm?'alarm':''} reveal reveal-delay-${Math.min(i+1,5)}">
+      <div class="tl-event-header">
+        <span class="tl-event-time">${e.time}</span>
+        <span class="tl-event-kl ${klClass}">${e.kl_label}</span>
+      </div>
+      <div class="tl-event-label">${e.label}</div>
+      <div class="tl-event-transcript">${e.transcript}</div>
+      <div class="tl-event-ionm">${e.ionm_equivalent}</div>
+    </div>`;
+  });
+
+  // Draw KL chart
+  drawKLChart(d.events);
+}
+
+function drawKLChart(events) {
+  const canvas = document.getElementById('klChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+
+  function draw() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = (rect.width - 64) * dpr;
+    canvas.height = (rect.height - 96) * dpr;
+    canvas.style.width = (rect.width - 64) + 'px';
+    canvas.style.height = (rect.height - 96) + 'px';
+    ctx.scale(dpr, dpr);
+
+    const w = canvas.width / dpr;
+    const h = canvas.height / dpr;
+    const pad = { top: 20, right: 20, bottom: 40, left: 50 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + (plotH / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+    }
+
+    // Y axis labels
+    ctx.fillStyle = 'rgba(139,149,168,0.6)';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ['1.0', '0.75', '0.5', '0.25', '0'].forEach((label, i) => {
+      ctx.fillText(label, pad.left - 8, pad.top + (plotH / 4) * i + 4);
+    });
+
+    // Plot
+    const n = events.length;
+    const points = events.map((e, i) => ({
+      x: pad.left + (plotW / (n - 1)) * i,
+      y: pad.top + plotH - (e.kl_magnitude * plotH),
+      kl: e.kl_magnitude,
+      alarm: e.is_alarm,
+      label: e.label,
+      time: e.time
+    }));
+
+    // Area fill
+    const gradient = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+    gradient.addColorStop(0, 'rgba(196,30,58,0.25)');
+    gradient.addColorStop(0.5, 'rgba(107,76,154,0.1)');
+    gradient.addColorStop(1, 'rgba(46,80,144,0.02)');
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, pad.top + plotH);
+    points.forEach((p, i) => {
+      if (i === 0) ctx.lineTo(p.x, p.y);
+      else {
+        const prev = points[i-1];
+        const cpx = (prev.x + p.x) / 2;
+        ctx.bezierCurveTo(cpx, prev.y, cpx, p.y, p.x, p.y);
+      }
+    });
+    ctx.lineTo(points[n-1].x, pad.top + plotH);
+    ctx.closePath();
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    points.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else {
+        const prev = points[i-1];
+        const cpx = (prev.x + p.x) / 2;
+        ctx.bezierCurveTo(cpx, prev.y, cpx, p.y, p.x, p.y);
+      }
+    });
+    ctx.strokeStyle = 'rgba(107,76,154,0.8)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Points
+    points.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.alarm ? 8 : 4, 0, Math.PI * 2);
+      if (p.alarm) {
+        ctx.fillStyle = 'rgba(196,30,58,0.9)';
+        ctx.shadowColor = 'rgba(196,30,58,0.5)';
+        ctx.shadowBlur = 20;
+      } else if (p.kl >= 0.5) {
+        ctx.fillStyle = 'rgba(212,84,26,0.8)';
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = 'rgba(46,80,144,0.8)';
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Label for alarm
+      if (p.alarm) {
+        ctx.fillStyle = 'rgba(196,30,58,0.9)';
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ALARM', p.x, p.y - 16);
+        ctx.fillText('"shit"', p.x, p.y - 5);
+      }
+    });
+
+    // X labels
+    ctx.fillStyle = 'rgba(139,149,168,0.5)';
+    ctx.font = '9px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    points.forEach(p => {
+      const short = p.time.length > 12 ? p.time.split(' ')[0] : p.time;
+      ctx.fillText(short, p.x, pad.top + plotH + 20);
+    });
+  }
+
+  draw();
+  window.addEventListener('resize', draw);
+}
+
+function buildMirror(d) {
+  const el = document.getElementById('mirrorPanels');
+  const makeSteps = (steps, side) => steps.map(s =>
+    `<div class="mirror-step"><div class="mirror-step-num">${s.step}</div><div><div class="mirror-step-action">${s.action}</div><div class="mirror-step-detail">${s.detail}</div></div></div>`
+  ).join('');
+  el.innerHTML = `
+    <div class="mirror-panel neuro">
+      <div class="mirror-panel-header">${d.left_panel.header}</div>
+      ${makeSteps(d.left_panel.steps, 'neuro')}
+    </div>
+    <div class="mirror-panel ai">
+      <div class="mirror-panel-header">${d.right_panel.header}</div>
+      ${makeSteps(d.right_panel.steps, 'ai')}
+    </div>
+  `;
+}
+
+function buildRosetta(d) {
+  const table = document.getElementById('rosettaTable');
+  let rows = d.translations.map(t => `<tr>
+    <td><span class="rosetta-term">${t.neurology_term}</span><span class="rosetta-def">${t.neurology_definition}</span></td>
+    <td class="rosetta-bridge">${t.shared_principle}</td>
+    <td><span class="rosetta-term">${t.ai_term}</span><span class="rosetta-def">${t.ai_definition}</span></td>
+  </tr>`).join('');
+  table.innerHTML = `<thead><tr><th>Neurology</th><th>Shared Principle</th><th>AI / Technology</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function buildClinical(d) {
+  const el = document.getElementById('clinicalCards');
+  const klColors = { 'Near zero': 'var(--green)', 'Moderate': 'var(--ai)', 'VERY HIGH': 'var(--alarm)', 'Low-moderate': 'var(--neuro-light)' };
+  const klWidths = { 'Near zero': '10%', 'Moderate': '50%', 'VERY HIGH': '95%', 'Low-moderate': '35%' };
+  d.scenarios.forEach((s, i) => {
+    const isAlarm = s.kl_divergence === 'VERY HIGH';
+    el.innerHTML += `<div class="clinical-card ${isAlarm?'alarm-card':''} reveal reveal-delay-${Math.min(i+1,5)}">
+      <div class="clinical-scenario-text"><strong>${s.clinical_scenario}</strong>Prior: ${s.prior}<br>Observation: ${s.observation}</div>
+      <div class="clinical-feeling">${s.clinical_feeling}</div>
+      <div class="clinical-kl">
+        <div class="clinical-kl-bar" style="background:${klColors[s.kl_divergence]||'var(--text-dim)'};width:${klWidths[s.kl_divergence]||'20%'}"></div>
+        <div class="clinical-kl-label" style="color:${klColors[s.kl_divergence]||'var(--text-dim)'}">${s.kl_divergence}</div>
+      </div>
+    </div>`;
+  });
+}
+
+function buildRefs(refs) {
+  const el = document.getElementById('refGrid');
+  refs.forEach(r => {
+    el.innerHTML += `<div class="ref-card reveal">
+      <div class="ref-citation">${r.citation}</div>
+      <div class="ref-title">${r.title}</div>
+      <div class="ref-journal">${r.journal}</div>
+      <div class="ref-relevance">${r.relevance}</div>
+    </div>`;
+  });
+}
+
+// ─── Scroll Reveal ───
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// ─── EEG Background Canvas ───
+(function() {
+  const canvas = document.getElementById('eegCanvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  let w, h, time = 0;
+
+  function resize() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.scale(dpr, dpr);
+  }
+  resize();
+  window.addEventListener('resize', () => { ctx.setTransform(1,0,0,1,0,0); resize(); });
+
+  function drawEEG() {
+    ctx.clearRect(0, 0, w, h);
+    const channels = 6;
+    const spacing = h / (channels + 1);
+
+    for (let ch = 0; ch < channels; ch++) {
+      const y0 = spacing * (ch + 1);
+      ctx.beginPath();
+      ctx.strokeStyle = ch % 2 === 0 ? 'rgba(46,80,144,0.4)' : 'rgba(107,76,154,0.3)';
+      ctx.lineWidth = 1;
+
+      for (let x = 0; x < w; x += 2) {
+        const freq1 = 0.005 + ch * 0.002;
+        const freq2 = 0.02 + ch * 0.005;
+        const amp1 = 15 + ch * 3;
+        const amp2 = 5;
+        const val = Math.sin((x + time * (0.5 + ch * 0.1)) * freq1) * amp1
+                  + Math.sin((x + time * (1 + ch * 0.2)) * freq2) * amp2
+                  + (Math.random() - 0.5) * 2;
+        if (x === 0) ctx.moveTo(x, y0 + val);
+        else ctx.lineTo(x, y0 + val);
+      }
+      ctx.stroke();
+    }
+
+    time++;
+    requestAnimationFrame(drawEEG);
+  }
+  drawEEG();
+})();
+</script>
+
+</body>
+</html>

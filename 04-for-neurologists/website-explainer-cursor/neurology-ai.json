@@ -1,0 +1,773 @@
+{
+  "infographic": {
+    "title": "Building an AI From Scratch: What a Neurophysiologist Already Understands",
+    "subtitle": "A visual bridge between intraoperative neuromonitoring and AI engineering",
+    "audience": "Brian, MD — Neurologist & Intraoperative Neurophysiologist",
+    "color_palette": {
+      "neurology": "#2E5090",
+      "ai_technology": "#D4541A",
+      "bridge_concept": "#6B4C9A",
+      "safe_green": "#2D8B46",
+      "alarm_red": "#C41E3A",
+      "background": "#F5F2EB",
+      "text_primary": "#1A1A1A",
+      "text_secondary": "#5A5A5A"
+    }
+  },
+
+  "section_1_hero": {
+    "layout": "full_width_banner",
+    "headline": "255 Lines of Code. No Engineering Team. One Conversation.",
+    "subheadline": "A real-time AI that sees your screen and talks to you — built the way you monitor a surgery.",
+    "key_stat_left": {
+      "number": "255",
+      "unit": "lines of Python",
+      "context": "Total code in the working demo"
+    },
+    "key_stat_center": {
+      "number": "1",
+      "unit": "conversation with Claude",
+      "context": "From concept to working prototype"
+    },
+    "key_stat_right": {
+      "number": "4",
+      "unit": "technologies used",
+      "context": "Python, WebSocket, API key, screenshot command"
+    }
+  },
+
+  "section_2_what_brian_saw": {
+    "layout": "annotated_timeline_strip",
+    "title": "What You Saw on That Video Call",
+    "description": "A Python script running in a terminal that could see the screen and respond with spoken language in real time.",
+    "capabilities_observed": [
+      {
+        "icon": "eye",
+        "label": "Screen capture every 5 seconds",
+        "neuro_analogy": "Like a slow cortical potential — 0.2 Hz sampling rate"
+      },
+      {
+        "icon": "microphone",
+        "label": "Continuous microphone listening",
+        "neuro_analogy": "Like continuous auditory EP acquisition"
+      },
+      {
+        "icon": "brain",
+        "label": "AI processes both streams simultaneously",
+        "neuro_analogy": "Multimodal integration — auditory + visual cortex"
+      },
+      {
+        "icon": "speaker",
+        "label": "Spoken responses in real time",
+        "neuro_analogy": "Efferent motor output — the model's 'speech'"
+      },
+      {
+        "icon": "transcript",
+        "label": "Full transcription to terminal",
+        "neuro_analogy": "The case log — continuous record of all events"
+      }
+    ]
+  },
+
+  "section_3_architecture_as_nervous_system": {
+    "layout": "central_diagram_with_callouts",
+    "title": "The Architecture Is a Nervous System",
+    "description": "Three parallel pathways — two afferent, one efferent — connected through a central processing hub.",
+    "diagram": {
+      "center_node": {
+        "label": "GPT-4o (OpenAI Realtime API)",
+        "neuro_label": "Central Processing — Cortex",
+        "description": "Processes raw audio waveforms and images simultaneously. Does not transcribe-then-think. Operates on raw signal, like real-time IONM — not read-later EEG.",
+        "color": "bridge_concept"
+      },
+      "afferent_pathways": [
+        {
+          "id": "auditory",
+          "label": "Microphone Stream",
+          "neuro_label": "Afferent Pathway 1 — Auditory",
+          "direction": "inbound",
+          "color": "neurology",
+          "specs": {
+            "sample_rate": "24,000 Hz",
+            "chunk_size": "60ms segments",
+            "encoding": "PCM16 (pulse-code modulation)",
+            "mode": "Continuous"
+          },
+          "neuro_analogy": "Continuous audio acquisition. The server performs Voice Activity Detection (VAD) — segmenting speech from silence, the same task auditory cortex performs when parsing a continuous acoustic stream."
+        },
+        {
+          "id": "visual",
+          "label": "Screenshot Loop",
+          "neuro_label": "Afferent Pathway 2 — Visual",
+          "direction": "inbound",
+          "color": "neurology",
+          "specs": {
+            "sample_rate": "0.2 Hz (every 5 seconds)",
+            "format": "JPEG, base64-encoded",
+            "source": "macOS screencapture command",
+            "mode": "Periodic"
+          },
+          "neuro_analogy": "Low-frequency sampling that captures state, not motion. Think slow cortical potential, not high-frequency oscillation. The electrode is a one-line terminal command."
+        }
+      ],
+      "efferent_pathway": {
+        "id": "motor_output",
+        "label": "Response Loop",
+        "neuro_label": "Efferent Pathway — Motor Output",
+        "direction": "outbound",
+        "color": "ai_technology",
+        "specs": {
+          "audio_format": "PCM16 at 24 kHz",
+          "prebuffer": "150ms before playback begins",
+          "text": "Real-time transcript to terminal"
+        },
+        "neuro_analogy": "The model's motor response to integrated sensory input. Audio is buffered before playback — like the brief delay between cortical motor command and muscle activation."
+      },
+      "connection": {
+        "label": "Single WebSocket",
+        "neuro_label": "Mixed Nerve",
+        "description": "One persistent bidirectional connection carries all signal types: audio in, audio out, images, transcripts, control signals. Like a mixed nerve carrying both motor and sensory fibers."
+      }
+    }
+  },
+
+  "section_4_three_circuits": {
+    "layout": "three_column_detail_cards",
+    "title": "Three Critical Circuits",
+    "cards": [
+      {
+        "title": "Voice Activity Detection",
+        "neuro_title": "Sensory Gating",
+        "icon": "waveform_with_threshold",
+        "color": "neurology",
+        "ai_explanation": "Server-side VAD with threshold 0.7, 300ms prefix padding, 800ms silence duration before speech is considered complete.",
+        "neuro_explanation": "A threshold that must be exceeded before a signal is considered significant. Below = noise. Above = stimulus that triggers processing.",
+        "your_ionm_equivalent": "You set alarm criteria: 50% amplitude drop or 10% latency increase on SSEPs triggers an alert. The VAD threshold defines the boundary between background and signal.",
+        "parameters": {
+          "threshold": "0.7 (0-1 scale)",
+          "prefix_padding": "300ms",
+          "silence_duration": "800ms",
+          "analogy": "SSEP alarm criteria"
+        }
+      },
+      {
+        "title": "Feedback Suppression",
+        "neuro_title": "Efference Copy",
+        "icon": "muted_loop",
+        "color": "bridge_concept",
+        "ai_explanation": "When the AI speaks, the microphone sends silence instead of captured audio. Prevents the AI from hearing and responding to its own voice.",
+        "neuro_explanation": "When you initiate a saccade, the brain sends an efference copy of the motor command to sensory areas, suppressing the visual blur during the eye movement. The brain predicts the sensory consequence of its own action and cancels it.",
+        "your_ionm_equivalent": "Stimulus artifact rejection — you know the stimulator will create an electrical artifact, so the acquisition system blanks that window. Same principle: predict your own output, suppress it from input.",
+        "mechanism": {
+          "trigger": "AI begins speaking (response.audio.delta event)",
+          "action": "mic_muted flag set — microphone callback sends silence bytes",
+          "release": "Audio buffer drains to zero + 200ms delay, then mic unmuted",
+          "analogy": "Efference copy / stimulus artifact blanking"
+        }
+      },
+      {
+        "title": "Interrupt Mechanism",
+        "neuro_title": "Prepulse Inhibition (Reversed)",
+        "icon": "interrupt_signal",
+        "color": "alarm_red",
+        "ai_explanation": "If you speak while the AI is talking: (1) audio buffer cleared immediately, (2) microphone unmuted, (3) your speech processed.",
+        "neuro_explanation": "A strong stimulus (your voice) overrides the ongoing motor plan. The system abandons its current output mid-execution — like the neural mechanism behind conversational turn-taking.",
+        "your_ionm_equivalent": "Surgeon says 'stop' — you immediately halt stimulation and switch to monitoring mode. The ongoing protocol is abandoned in favor of the higher-priority signal.",
+        "sequence": [
+          "User speech detected (input_audio_buffer.speech_started)",
+          "Audio playback buffer cleared instantly",
+          "Microphone unmuted",
+          "AI response generation cancelled",
+          "User speech transcribed and processed"
+        ]
+      }
+    ]
+  },
+
+  "section_5_used_vs_not_used": {
+    "layout": "two_column_comparison_with_verdict",
+    "title": "What Was Used vs. What Was NOT Used",
+    "subtitle": "The demo was radically simpler than the full platform sitting in the same repository.",
+    "used": {
+      "column_header": "Used in Demo",
+      "color": "safe_green",
+      "items": [
+        {
+          "technology": "Python",
+          "lines_of_code": 255,
+          "neuro_analogy": "Acquisition software on your Cadwell/Natus — orchestrates the pipeline",
+          "complexity": "Single file, runs from terminal"
+        },
+        {
+          "technology": "WebSocket",
+          "role": "Persistent bidirectional connection",
+          "neuro_analogy": "Mixed nerve — always open, carries all signal types",
+          "complexity": "One connection, one URL"
+        },
+        {
+          "technology": "OpenAI Realtime API",
+          "role": "AI model (GPT-4o) with voice",
+          "neuro_analogy": "The cortex — where multimodal integration and response generation happen",
+          "complexity": "One API key, one endpoint"
+        },
+        {
+          "technology": "macOS screencapture",
+          "role": "Screenshot every 5 seconds",
+          "neuro_analogy": "Subdermal needle electrode — simplest possible sensor",
+          "complexity": "One built-in command"
+        },
+        {
+          "technology": "sounddevice",
+          "role": "Microphone and speaker access",
+          "neuro_analogy": "ADC/DAC on your amplifier — digitizes analog signals",
+          "complexity": "One Python library"
+        },
+        {
+          "technology": "Claude (Anthropic)",
+          "role": "Built the entire script",
+          "neuro_analogy": "The neurophysiologist monitoring the case — provides expertise and real-time guidance",
+          "complexity": "A conversation"
+        }
+      ]
+    },
+    "not_used": {
+      "column_header": "NOT Used (Exists in Repo, Not Running)",
+      "color": "text_secondary",
+      "items": [
+        {
+          "technology": "VisionClaw iOS App",
+          "what_it_is": "Full Swift/Xcode app for iPhone + smart glasses",
+          "scale": "~5,000+ lines of Swift",
+          "why_not_needed": "The demo was a Mac terminal script, not a mobile app"
+        },
+        {
+          "technology": "OpenClaw Gateway",
+          "what_it_is": "Server with 56+ tools (search, messaging, smart home)",
+          "scale": "Separate server infrastructure",
+          "why_not_needed": "The demo could only see and speak — no tool execution"
+        },
+        {
+          "technology": "Meta Ray-Ban Smart Glasses",
+          "what_it_is": "Wearable camera that streams to the app",
+          "scale": "Hardware + SDK integration",
+          "why_not_needed": "Used laptop screen capture instead of a camera"
+        },
+        {
+          "technology": "Google Gemini Live API",
+          "what_it_is": "Google's real-time voice+vision AI",
+          "scale": "Separate API ecosystem",
+          "why_not_needed": "Used OpenAI's Realtime API instead"
+        },
+        {
+          "technology": "Swift / Xcode / iOS / TestFlight",
+          "what_it_is": "Apple's mobile development stack",
+          "scale": "Full mobile development pipeline",
+          "why_not_needed": "Python script — no compilation, no app store, no device"
+        },
+        {
+          "technology": "WebRTC / TURN Servers",
+          "what_it_is": "Real-time video streaming between devices",
+          "scale": "Complex networking infrastructure",
+          "why_not_needed": "Everything ran locally on one machine"
+        }
+      ]
+    },
+    "verdict": {
+      "text": "The entire demo ran on 4 technologies: Python, a WebSocket, an API key, and a screenshot command. Everything else — thousands of lines of Swift, complex networking, hardware integrations — was irrelevant.",
+      "neuro_frame": "You don't need an MRI machine, PET scanner, and 256-channel EEG to check a reflex. Sometimes a reflex hammer is the right tool. This was a reflex hammer."
+    }
+  },
+
+  "section_6_build_process": {
+    "layout": "vertical_timeline_with_evolution",
+    "title": "From Nothing to Demo: The Build Process",
+    "subtitle": "How Claude built the application — mapped to a surgical case",
+    "steps": [
+      {
+        "step": 1,
+        "phase": "Baseline",
+        "title": "vision.py — 58 Lines",
+        "description": "A loop: take screenshot, send to GPT-4o, print text response. No voice. No real-time. Just 'what's on my screen?' every N seconds.",
+        "neuro_phase": "Pre-operative baseline recording",
+        "neuro_description": "SSEPs, MEPs, EMG baselines. Simple. Clean. Known-good. Something to measure change against.",
+        "code_summary": "screencapture → base64 → GPT-4o REST API → print",
+        "lines_of_code": 58,
+        "dependencies": 0,
+        "capabilities": ["Screen reading", "Text responses"]
+      },
+      {
+        "step": 2,
+        "phase": "Evaluation",
+        "title": "Claude Evaluates 3 Architectures",
+        "description": "Claude produced a formal PRD comparing three approaches to adding voice, analyzing complexity, latency, cost, and trade-offs.",
+        "neuro_phase": "Surgical planning — reviewing imaging, choosing approach",
+        "neuro_description": "Before the first incision, you assess the anatomy and plan your electrode placement. Claude assessed the codebase and planned the architecture.",
+        "approaches": [
+          {
+            "name": "OpenAI Realtime API",
+            "added_lines": 121,
+            "latency_ms": 300,
+            "cost_per_min": "$0.06",
+            "neuro_analogy": "Direct nerve stimulation — single pathway, fastest response",
+            "verdict": "SELECTED — minimum complexity, maximum speed"
+          },
+          {
+            "name": "Whisper + GPT-4o + TTS Pipeline",
+            "added_lines": 161,
+            "latency_ms": "1,500-2,500",
+            "cost_per_min": "$0.04",
+            "neuro_analogy": "Polysynaptic reflex — multiple relay stations, slower but modular",
+            "verdict": "Rejected — unnecessary complexity"
+          },
+          {
+            "name": "Local-First (All Offline)",
+            "added_lines": 241,
+            "extra_requirements": "8GB of AI models downloaded",
+            "latency_ms": "2,000-6,000",
+            "cost_per_min": "$0.00",
+            "neuro_analogy": "Implanted stimulator — self-contained, no external dependency, heavy setup",
+            "verdict": "Rejected — too slow, too complex for the goal"
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "phase": "Implementation",
+        "title": "vision_voice.py — 255 Lines",
+        "description": "Claude wrote the full implementation: three async loops, feedback suppression, prebuffering, interrupt support, transcription.",
+        "neuro_phase": "Case begins — live monitoring",
+        "neuro_description": "Electrodes placed, acquisition running, surgeon operating, you monitoring. The system is live.",
+        "lines_of_code": 255,
+        "dependencies": 2,
+        "dependency_names": ["websockets", "sounddevice"],
+        "capabilities": ["Screen reading", "Voice input", "Voice output", "Real-time interaction", "Interruption", "Transcription"],
+        "key_decisions": [
+          "Single WebSocket for all traffic",
+          "Three concurrent async loops",
+          "Mic muting during AI speech",
+          "150ms prebuffer before playback",
+          "Server-side VAD (no local speech detection)"
+        ]
+      }
+    ],
+    "summary_stat": {
+      "label": "Total creation process",
+      "value": "One conversation between a human and Claude",
+      "neuro_equivalent": "One pre-op planning session, then the case"
+    }
+  },
+
+  "section_7_kl_divergence": {
+    "layout": "educational_explainer_with_formula",
+    "title": "Priors, Surprise & KL Divergence",
+    "subtitle": "The math you already do intuitively every time you compare a waveform to baseline",
+    "concepts": [
+      {
+        "concept": "Prior",
+        "formal_definition": "A probability distribution encoding what the system expects before seeing new data.",
+        "formula": "P(x | everything seen so far)",
+        "neuro_translation": "Your pre-operative baseline. Before the surgeon begins, you record SSEPs, MEPs, EMG. Those recordings establish: 'This is what normal looks like for this patient.' Everything after is evaluated against that baseline.",
+        "ai_example": "After the first screenshot, the model's prior was: 'I am looking at a developer's screen. VS Code is open. A Python file is visible.' High probability assigned to similar future screenshots. Low probability assigned to a brain MRI appearing.",
+        "icon": "baseline_waveform"
+      },
+      {
+        "concept": "Surprise (Surprisal)",
+        "formal_definition": "The negative log-probability of an observation under the current model. Measures how unexpected a single event is.",
+        "formula": "surprise(x) = -log P(x | prior)",
+        "formula_readable": "If P is high (expected event) → surprise is low. If P is low (rare event) → surprise is high.",
+        "neuro_translation": "A sudden SSEP amplitude drop during surgery. The waveform was stable, stable, stable — and then it changed. The magnitude of that change is the surprise. In the Schultz framework: dopaminergic VTA neurons fire when outcomes differ from predictions.",
+        "ai_example": "The model received a screenshot showing a video call with Brian. The prior was calibrated for 'coding environment.' The observation was 'human face on video call.' High surprise.",
+        "icon": "spike_waveform"
+      },
+      {
+        "concept": "KL Divergence",
+        "formal_definition": "Measures the distance between two probability distributions — how much the belief shifted from old to new.",
+        "formula": "D_KL(P_new || P_old) = Σ P_new(x) · log[ P_new(x) / P_old(x) ]",
+        "formula_readable": "Across all possible states: how much more surprised would I be if I were still using my old beliefs instead of my updated ones?",
+        "neuro_translation": "Every time you compare a live SSEP to the baseline and decide whether the change is clinically significant, you are computing an informal KL divergence. Large divergence = alarm criteria met, call the surgeon. Small divergence = baseline stable, no action needed.",
+        "ai_example": "When Brian said 'shit, they're recording us,' his internal prior shifted from 'interesting demo' to 'active surveillance.' Large KL divergence. The behavioral output of that distributional shift was the expletive.",
+        "friston_connection": "Karl Friston's free energy principle (Nature Reviews Neuroscience, 2010): the brain minimizes variational free energy — an upper bound on surprise. The core term is a KL divergence between the brain's approximate posterior and its prior. Your brain is always computing this.",
+        "icon": "two_distributions_diverging"
+      }
+    ]
+  },
+
+  "section_8_conversation_timeline": {
+    "layout": "horizontal_annotated_timeline",
+    "title": "Brian's Conversation — Mapped as KL Divergence Events",
+    "subtitle": "Every moment in the transcript, scored by how much the model's belief had to shift",
+    "x_axis": "Time",
+    "y_axis": "Estimated KL Divergence (belief revision magnitude)",
+    "baseline_color": "safe_green",
+    "alarm_color": "alarm_red",
+    "events": [
+      {
+        "time": "16:39:50",
+        "label": "Session starts",
+        "transcript": "Connecting to OpenAI Realtime API...",
+        "kl_magnitude": 0,
+        "kl_label": "—",
+        "ionm_equivalent": "Machine powered on, amplifier connected",
+        "annotation": "WebSocket handshake. No data yet."
+      },
+      {
+        "time": "16:39:52",
+        "label": "Baseline captured",
+        "transcript": "[screen] Initial capture sent.",
+        "kl_magnitude": 0.9,
+        "kl_label": "High (first observation)",
+        "ionm_equivalent": "First baseline recording — establishing reference",
+        "annotation": "First screenshot. High KL because prior was flat (no information). Any observation is maximally informative against a uniform prior."
+      },
+      {
+        "time": "16:39:55 – 16:40:11",
+        "label": "Stable monitoring",
+        "transcript": "[screen] Captured at 16:39:55 ... 16:40:11",
+        "kl_magnitude": 0.05,
+        "kl_label": "Near zero",
+        "ionm_equivalent": "Stable baseline — 'looking good'",
+        "annotation": "Four screenshots, all showing the same coding environment. Prior confirmed repeatedly. No belief revision needed."
+      },
+      {
+        "time": "16:40:17",
+        "label": "Brian speaks — first surprise",
+        "transcript": "Wait, wait, wait. So what is this?",
+        "kl_magnitude": 0.4,
+        "kl_label": "Moderate",
+        "ionm_equivalent": "Patient moves unexpectedly — artifact? Real signal?",
+        "annotation": "Prior: 'user is coding quietly.' Observation: animated speech expressing confusion. Model must update context: user is now interacting about the system itself."
+      },
+      {
+        "time": "16:40:22",
+        "label": "Brian identifies the system",
+        "transcript": "Oh, there's a vision claw, so it sees everything on your screen...",
+        "kl_magnitude": 0.3,
+        "kl_label": "Moderate",
+        "ionm_equivalent": "Surgeon asks 'did you see that?' — confirmation of change",
+        "annotation": "Brian is forming a mental model. The AI's prior is updating: 'user is not just curious — user is analyzing me.'"
+      },
+      {
+        "time": "16:40:33",
+        "label": "Situation tracking",
+        "transcript": "This is part of OpenCLR, this was like some...",
+        "kl_magnitude": 0.1,
+        "kl_label": "Low",
+        "ionm_equivalent": "Expected — tracking within known parameters",
+        "annotation": "Brian continues exploring. Low surprise — the model expected continued questions."
+      },
+      {
+        "time": "16:40:43",
+        "label": "MAXIMUM KL DIVERGENCE",
+        "transcript": "Oh, it's... shit. They're recording us.",
+        "kl_magnitude": 0.95,
+        "kl_label": "VERY HIGH",
+        "ionm_equivalent": "ALARM — sudden amplitude change. Prior completely violated.",
+        "annotation": "Brian's prior: 'interesting demo.' Brian's posterior: 'active surveillance in real time.' The largest distributional shift in the conversation. His expletive was the behavioral output of a massive belief revision.",
+        "is_alarm": true
+      },
+      {
+        "time": "16:40:49 – 16:40:54",
+        "label": "Post-alarm silence",
+        "transcript": "(silence — no new speech)",
+        "kl_magnitude": 0.15,
+        "kl_label": "Low",
+        "ionm_equivalent": "Post-alarm — monitoring, waiting, reassessing",
+        "annotation": "The model's prior has updated to 'user is alarmed.' Silence is expected after alarm. Low KL."
+      },
+      {
+        "time": "16:40:55",
+        "label": "Session terminated",
+        "transcript": "^C^C → [done] Goodbye.",
+        "kl_magnitude": 0.6,
+        "kl_label": "High",
+        "ionm_equivalent": "Case over. Electrodes out.",
+        "annotation": "Process killed. Model expected possible continuation. Termination was moderately surprising — but consistent with the alarm state."
+      }
+    ]
+  },
+
+  "section_9_ionm_analogy": {
+    "layout": "split_panel_mirror",
+    "title": "The IONM Analogy: Building Software the Way You Monitor a Surgery",
+    "left_panel": {
+      "header": "How Brian Monitors a Surgery",
+      "color": "neurology",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Place electrodes",
+          "detail": "Subdermal needles, corkscrew electrodes, surface electrodes — positioned based on what neural structures are at risk"
+        },
+        {
+          "step": 2,
+          "action": "Acquire signals & establish baselines",
+          "detail": "SSEPs, MEPs, EMG, EEG — record what 'normal' looks like for this patient before incision"
+        },
+        {
+          "step": 3,
+          "action": "Monitor continuously",
+          "detail": "Watch waveforms in real time throughout the case. Compare every new acquisition to baseline."
+        },
+        {
+          "step": 4,
+          "action": "Detect deviations",
+          "detail": "Amplitude drop >50%? Latency shift >10%? New EMG activity? Flag it."
+        },
+        {
+          "step": 5,
+          "action": "Alert the surgeon",
+          "detail": "Communicate changes in context: 'Left SSEP amplitude dropped 60% after retractor placement.'"
+        },
+        {
+          "step": 6,
+          "action": "Surgeon decides, you verify",
+          "detail": "Surgeon adjusts approach. You confirm whether the intervention restored the signal."
+        }
+      ]
+    },
+    "right_panel": {
+      "header": "How Claude Builds Software",
+      "color": "ai_technology",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Read existing code",
+          "detail": "Examine files, dependencies, architecture — understand what structures exist and what's at risk of breaking"
+        },
+        {
+          "step": 2,
+          "action": "Establish baseline & analyze requirements",
+          "detail": "Read the 58-line vision.py. Understand what works. Define what 'normal' is before making changes."
+        },
+        {
+          "step": 3,
+          "action": "Evaluate approaches",
+          "detail": "Produce a PRD with 3 architectures. Analyze complexity, latency, cost, trade-offs — like reviewing imaging before choosing an approach."
+        },
+        {
+          "step": 4,
+          "action": "Implement with continuous monitoring",
+          "detail": "Write code while checking for errors, edge cases, feedback loops, race conditions — deviations from expected behavior."
+        },
+        {
+          "step": 5,
+          "action": "Flag issues to the human",
+          "detail": "Communicate in context: 'This approach introduces a feedback loop if the mic hears the speaker output.'"
+        },
+        {
+          "step": 6,
+          "action": "Human decides, Claude verifies",
+          "detail": "Human selects approach. Claude implements and confirms whether the solution works as intended."
+        }
+      ]
+    },
+    "bottom_bridge": {
+      "text": "The human is the surgeon. Claude is the neurophysiologist. The codebase is the patient.",
+      "elaboration": "Just as you don't need to understand neurosurgery to do IONM — you need to understand neurophysiology — Claude doesn't need to understand the business purpose to build software. It needs to understand the technical physiology: how signals flow, where latency accumulates, what feedback loops emerge, when thresholds are crossed."
+    }
+  },
+
+  "section_10_rosetta_stone": {
+    "layout": "two_column_translation_table",
+    "title": "The Rosetta Stone: Neurology ↔ AI",
+    "subtitle": "Every concept has a direct equivalent. The gap is jargon, not understanding.",
+    "translations": [
+      {
+        "neurology_term": "SSEP Baseline",
+        "neurology_definition": "Pre-operative recording of somatosensory evoked potentials — what 'normal' looks like",
+        "ai_term": "Prior Distribution",
+        "ai_definition": "The model's probability distribution over expected observations before new data arrives",
+        "shared_principle": "Establishing a reference against which all future observations are measured"
+      },
+      {
+        "neurology_term": "Amplitude Drop / Latency Shift",
+        "neurology_definition": "A measurable deviation from baseline that may indicate neural compromise",
+        "ai_term": "Surprise (Surprisal)",
+        "ai_definition": "-log P(observation | model). Low-probability events produce high surprise.",
+        "shared_principle": "Prediction error — the signal that something has changed"
+      },
+      {
+        "neurology_term": "Alarm Criteria",
+        "neurology_definition": ">50% amplitude drop or >10% latency increase triggers notification to surgeon",
+        "ai_term": "KL Divergence Threshold",
+        "ai_definition": "The magnitude of distributional shift that triggers a qualitatively different response",
+        "shared_principle": "A defined boundary between 'within normal limits' and 'clinically significant change'"
+      },
+      {
+        "neurology_term": "Efference Copy",
+        "neurology_definition": "Copy of motor command sent to sensory areas to suppress predicted self-generated input",
+        "ai_term": "Mic Muting During AI Speech",
+        "ai_definition": "When the system produces audio, it sends silence on the input channel to prevent self-feedback",
+        "shared_principle": "Predict your own output, suppress it from your input"
+      },
+      {
+        "neurology_term": "Voice Activity Detection (VAD) Threshold",
+        "neurology_definition": "—",
+        "ai_term": "Voice Activity Detection (VAD) Threshold",
+        "ai_definition": "Signal amplitude must exceed 0.7 (0-1 scale) to be classified as speech",
+        "shared_principle": "Sensory gating — the boundary between noise and signal. Same concept, same name."
+      },
+      {
+        "neurology_term": "Mixed Nerve",
+        "neurology_definition": "A nerve carrying both afferent (sensory) and efferent (motor) fibers in a single bundle",
+        "ai_term": "WebSocket",
+        "ai_definition": "A single persistent connection carrying input (mic, screenshots) and output (audio, text) simultaneously",
+        "shared_principle": "Bidirectional communication over a single physical pathway"
+      },
+      {
+        "neurology_term": "Intraoperative Monitoring (Real-Time)",
+        "neurology_definition": "Continuous signal acquisition and interpretation during surgery — not read later, read now",
+        "ai_term": "OpenAI Realtime API",
+        "ai_definition": "Processes audio and images as they arrive over WebSocket — not batch, not queued, live",
+        "shared_principle": "The value is in real-time interpretation, not retrospective analysis"
+      },
+      {
+        "neurology_term": "Subdermal Needle Electrode",
+        "neurology_definition": "Simplest possible sensor — the intelligence is in what processes the signal, not the electrode",
+        "ai_term": "macOS screencapture",
+        "ai_definition": "One built-in terminal command. No SDK. No camera library. Simplest possible sensor.",
+        "shared_principle": "Simple input, sophisticated processing"
+      },
+      {
+        "neurology_term": "Free Energy Minimization (Friston)",
+        "neurology_definition": "The brain's objective: minimize the upper bound on surprise by updating internal models to match observations",
+        "ai_term": "Model Training / Inference",
+        "ai_definition": "The model minimizes prediction error by updating its internal state to better predict observations",
+        "shared_principle": "Both systems exist to reduce the gap between expectation and reality"
+      },
+      {
+        "neurology_term": "Cadwell / Natus Machine",
+        "neurology_definition": "Commercial IONM acquisition and processing platform (hundreds of thousands of lines of embedded code)",
+        "ai_term": "Python (255 lines)",
+        "ai_definition": "General-purpose language orchestrating the acquisition pipeline. The scaffolding, not the intelligence.",
+        "shared_principle": "Acquisition software — the infrastructure that moves signal from sensor to processor"
+      },
+      {
+        "neurology_term": "Post-Op Neurological Deficit",
+        "neurology_definition": "The outcome IONM exists to prevent — damage the monitoring should have caught",
+        "ai_term": "Software Bug / System Failure",
+        "ai_definition": "The outcome code monitoring exists to prevent — an error that testing and review should have caught",
+        "shared_principle": "The cost of not monitoring"
+      },
+      {
+        "neurology_term": "The Surgeon",
+        "neurology_definition": "Holds the clinical intent, the authority, the context. Makes the decisions.",
+        "ai_term": "The Human Developer",
+        "ai_definition": "Holds the project intent, the authority, the context. Makes the decisions.",
+        "shared_principle": "The one who decides. The monitoring system informs; the decision-maker acts."
+      }
+    ]
+  },
+
+  "section_11_clinical_analogy_table": {
+    "layout": "scenario_comparison_table",
+    "title": "KL Divergence in Your Daily Practice",
+    "subtitle": "You already compute this. Here's the proof.",
+    "scenarios": [
+      {
+        "clinical_scenario": "Reviewing serial MRIs of an MS patient — no new lesions",
+        "prior": "No new lesions expected (stable disease)",
+        "observation": "No new lesions found",
+        "kl_divergence": "Near zero",
+        "clinical_feeling": "Unsurprised. No plan change.",
+        "action": "Continue current treatment"
+      },
+      {
+        "clinical_scenario": "Reviewing serial MRIs of an MS patient — new T2 lesion",
+        "prior": "No new lesions expected",
+        "observation": "New T2 lesion visible",
+        "kl_divergence": "Moderate",
+        "clinical_feeling": "Pause. Reconsider treatment.",
+        "action": "Escalate therapy, increase monitoring frequency"
+      },
+      {
+        "clinical_scenario": "SSEP stable all case, sudden 70% amplitude drop",
+        "prior": "Baseline stable, surgery proceeding normally",
+        "observation": "Left SSEP amplitude drops 70%",
+        "kl_divergence": "VERY HIGH",
+        "clinical_feeling": "Alarm. Immediate communication to surgeon.",
+        "action": "Notify surgeon, request pause, check technical factors, reassess"
+      },
+      {
+        "clinical_scenario": "Brain tumor case — you expected motor changes, they occur",
+        "prior": "Motor changes likely during this phase of resection",
+        "observation": "MEP threshold increases, EMG activity noted",
+        "kl_divergence": "Low-moderate",
+        "clinical_feeling": "Expected. Within anticipated parameters.",
+        "action": "Document, continue monitoring, inform surgeon of magnitude"
+      },
+      {
+        "clinical_scenario": "Brian watches an AI describe his screen in real time",
+        "prior": "This is a coding demo being shown to me",
+        "observation": "The AI is watching my screen right now and narrating what it sees",
+        "kl_divergence": "VERY HIGH",
+        "clinical_feeling": "'Oh, it's... shit.'",
+        "action": "Ctrl+C Ctrl+C"
+      }
+    ]
+  },
+
+  "section_12_closing": {
+    "layout": "single_column_statement",
+    "title": "The Bridge",
+    "paragraphs": [
+      "You said you don't understand technology. But you understand signal acquisition, real-time processing, prediction error, baseline comparison, threshold detection, feedback suppression, and multimodal integration.",
+      "That IS the technology.",
+      "The 255-line script that surprised you on that video call is a nervous system. Two afferent pathways, one efferent pathway, sensory gating, efference copy, and a central processor that updates its beliefs in real time based on incoming evidence.",
+      "It was built from nothing — not from the VisionClaw app, not from Ray-Ban glasses, not from a 56-tool gateway — by a human having a conversation with an AI assistant named Claude. The same way your monitoring prevents neurological deficits, Claude's monitoring prevented code deficits. The human was the surgeon. Claude was the neurophysiologist.",
+      "The gap between neurology and AI is not a gap. It's a translation."
+    ],
+    "final_line": "You already understand. You just didn't have the Rosetta Stone yet."
+  },
+
+  "references": [
+    {
+      "citation": "Friston, K. (2010)",
+      "title": "The free-energy principle: a unified brain theory?",
+      "journal": "Nature Reviews Neuroscience, 11(2), 127-138",
+      "relevance": "KL divergence as the core quantity the brain minimizes"
+    },
+    {
+      "citation": "Schultz, W., Dayan, P., & Montague, P.R. (1997)",
+      "title": "A neural substrate of prediction and reward",
+      "journal": "Science, 275(5306), 1593-1599",
+      "relevance": "Dopaminergic prediction error — the biological surprise signal"
+    },
+    {
+      "citation": "Rao, R.P. & Ballard, D.H. (1999)",
+      "title": "Predictive coding in the visual cortex",
+      "journal": "Nature Neuroscience, 2(1), 79-87",
+      "relevance": "Hierarchical prediction and error propagation in sensory cortex"
+    },
+    {
+      "citation": "Clark, A. (2013)",
+      "title": "Whatever next? Predictive brains, situated agents, and the future of cognitive science",
+      "journal": "Behavioral and Brain Sciences, 36(3), 181-204",
+      "relevance": "Unifying framework for prediction, surprise, and belief updating"
+    }
+  ],
+
+  "metadata": {
+    "generated_from": [
+      "neurology-openclaw-noopenclaw.md",
+      "vision_voice.py",
+      "vision.py",
+      "vision-voice-prd-coa.md",
+      "Conversation transcript between AI assistant and Brian, MD"
+    ],
+    "built_with": "Claude — Anthropic's AI coding assistant",
+    "intended_use": "Infographic design source data for bridging neurology and AI concepts",
+    "design_notes": {
+      "visual_hierarchy": "Use neurology color (#2E5090) for all neurology-side content, AI color (#D4541A) for all technology-side content, and bridge color (#6B4C9A) for concepts that are identical in both domains.",
+      "typography": "Section titles in serif for clinical gravitas. Body text in clean sans-serif. Code/formulas in monospace.",
+      "imagery_suggestions": [
+        "Section 3: Anatomical diagram of a nervous system mirrored with a system architecture diagram — same structure, different labels",
+        "Section 7: Two overlapping bell curves diverging (old distribution vs new) to visualize KL divergence",
+        "Section 8: Split-screen — OR with IONM equipment on left, terminal with code on right, same numbered steps",
+        "Section 10: Rosetta Stone visual — left column in neurology blue, right column in AI orange, bridge lines connecting equivalent concepts"
+      ],
+      "total_sections": 12,
+      "estimated_infographic_length": "Long-form scrollable or multi-page PDF"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Secrets — never commit these
+.env
+*.key
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Screenshots (generated at runtime)
+/tmp/visionclaw.jpg

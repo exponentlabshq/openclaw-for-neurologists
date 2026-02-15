@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building an AI From Scratch — What a Neurophysiologist Already Understands</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --neurology: #2E5090;
+      --ai: #D4541A;
+      --bridge: #6B4C9A;
+      --safe: #2D8B46;
+      --alarm: #C41E3A;
+      --bg: #F5F2EB;
+      --text: #1A1A1A;
+      --text2: #5A5A5A;
+      --paper: #EDE9E1;
+      --shadow-deep: 0 0.6rem 1.2rem rgba(30, 30, 40, 0.12), 0 0.2rem 0.4rem rgba(30, 30, 40, 0.08);
+      --shadow-float: 0 1.2rem 2.4rem rgba(30, 30, 40, 0.14), 0 0.4rem 0.8rem rgba(30, 30, 40, 0.06);
+      --shadow-inner: inset 0 1px 2px rgba(255,255,255,0.6), inset 0 -1px 1px rgba(0,0,0,0.04);
+      --shadow-card: 0 4px 14px rgba(30, 30, 40, 0.08), 0 1px 3px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.7);
+      --shadow-elevated: 0 12px 28px rgba(30, 30, 40, 0.12), 0 4px 12px rgba(0,0,0,0.06);
+      --gradient-paper: linear-gradient(165deg, #F8F6F1 0%, #EDE9E1 40%, #E6E2DA 100%);
+      --radius: 12px;
+      --radius-lg: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(107, 76, 154, 0.08), transparent 50%),
+        radial-gradient(ellipse 100% 60% at 100% 50%, rgba(46, 80, 144, 0.06), transparent 45%),
+        radial-gradient(ellipse 80% 50% at 0% 80%, rgba(212, 84, 26, 0.05), transparent 40%);
+    }
+
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* —— Scenario opener: emotionally enthralling —— */
+    .scenario {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .scenario::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(46, 80, 144, 0.03) 40%, transparent 70%),
+        linear-gradient(90deg, transparent 0%, rgba(107, 76, 154, 0.02) 50%, transparent 100%);
+      pointer-events: none;
+    }
+    .scenario .tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--neurology);
+      margin-bottom: 1rem;
+      opacity: 0.9;
+    }
+    .scenario h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      max-width: 28ch;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+    }
+    .scenario .lead {
+      font-size: 1.05rem;
+      color: var(--text2);
+      max-width: 42ch;
+      margin-bottom: 2rem;
+    }
+    .scenario .bridge-line {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--bridge);
+      max-width: 35ch;
+    }
+
+    /* —— Section containers: depth via shading —— */
+    section {
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      padding: 0 1.5rem;
+    }
+    section .section-inner {
+      background: var(--gradient-paper);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      box-shadow: var(--shadow-card), var(--shadow-inner);
+      border: 1px solid rgba(255,255,255,0.8);
+      position: relative;
+    }
+    section .section-inner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--text2);
+      margin-bottom: 1.5rem;
+    }
+
+    /* —— Hero stats —— */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+    .hero-stat {
+      background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.6) 100%);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: center;
+      box-shadow: var(--shadow-inner), 0 3px 10px rgba(0,0,0,0.06), 0 1px 0 rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.9);
+    }
+    .hero-stat .number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--neurology);
+    }
+    .hero-stat .unit { font-size: 0.85rem; color: var(--text2); }
+    .hero-stat .context { font-size: 0.8rem; color: var(--text2); margin-top: 0.25rem; }
+
+    /* —— Capabilities strip (What Brian saw) —— */
+    .capabilities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .cap-card {
+      flex: 1 1 160px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.5) 100%);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--neurology);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .cap-card .label { font-weight: 600; color: var(--text); }
+    .cap-card .neuro { font-size: 0.85rem; color: var(--text2); margin-top: 0.35rem; font-style: italic; }
+
+    /* —— Architecture diagram (simplified) —— */
+    .arch {
+      margin-top: 1.5rem;
+    }
+    .arch-center {
+      background: linear-gradient(135deg, rgba(107,76,154,0.15), rgba(107,76,154,0.06));
+      border: 2px solid rgba(107,76,154,0.4);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      margin: 1rem 0;
+      box-shadow: var(--shadow-inner), 0 4px 12px rgba(107,76,154,0.1);
+    }
+    .arch-center .neuro-label { font-size: 0.8rem; color: var(--bridge); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.25rem; }
+    .arch-center .label { font-weight: 600; color: var(--text); }
+    .arch-center .desc { font-size: 0.9rem; color: var(--text2); margin-top: 0.5rem; }
+    .arch-pathways {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .arch-path {
+      background: rgba(46,80,144,0.08);
+      border: 1px solid rgba(46,80,144,0.2);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: 0 2px 8px rgba(46,80,144,0.06);
+    }
+    .arch-path.efferent {
+      grid-column: 1 / -1;
+      background: rgba(212,84,26,0.08);
+      border-color: rgba(212,84,26,0.25);
+      box-shadow: 0 2px 8px rgba(212,84,26,0.06);
+    }
+    .arch-path .neuro-label { font-size: 0.75rem; color: var(--neurology); text-transform: uppercase; }
+    .arch-path.efferent .neuro-label { color: var(--ai); }
+    .arch-path .specs { font-size: 0.85rem; color: var(--text2); margin-top: 0.5rem; }
+    .arch-path .neuro { font-size: 0.85rem; color: var(--text2); margin-top: 0.5rem; font-style: italic; }
+
+    /* —— Three circuits —— */
+    .circuits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    .circuit-card {
+      background: rgba(255,255,255,0.6);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05), var(--shadow-inner);
+      border-top: 4px solid var(--neurology);
+    }
+    .circuit-card[data-color="bridge"] { border-top-color: var(--bridge); }
+    .circuit-card[data-color="alarm"] { border-top-color: var(--alarm); }
+    .circuit-card .neuro-title { font-size: 0.8rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+    .circuit-card .title { font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+    .circuit-card .ai-exp, .circuit-card .neuro-exp, .circuit-card .ionm { font-size: 0.9rem; color: var(--text2); margin-top: 0.5rem; }
+
+    /* —— Used vs not used —— */
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 700px) { .comparison { grid-template-columns: 1fr; } }
+    .comparison-col h3 { font-size: 1rem; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid; }
+    .comparison-col.used h3 { color: var(--safe); border-color: var(--safe); }
+    .comparison-col.not-used h3 { color: var(--text2); border-color: var(--text2); }
+    .comparison-item {
+      background: rgba(255,255,255,0.5);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .comparison-item .tech { font-weight: 600; color: var(--text); }
+    .comparison-item .neuro { font-size: 0.85rem; color: var(--text2); margin-top: 0.25rem; font-style: italic; }
+    .verdict-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      background: linear-gradient(135deg, rgba(45,139,70,0.1), rgba(45,139,70,0.04));
+      border-radius: var(--radius);
+      border-left: 4px solid var(--safe);
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(45,139,70,0.08);
+    }
+    .verdict-box .neuro-frame { font-style: italic; color: var(--text2); margin-top: 0.75rem; }
+
+    /* —— Build process timeline —— */
+    .build-steps { margin-top: 1rem; }
+    .build-step {
+      background: rgba(255,255,255,0.6);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--bridge);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .build-step .phase { font-size: 0.8rem; color: var(--bridge); text-transform: uppercase; letter-spacing: 0.06em; }
+    .build-step .neuro-phase { font-size: 0.85rem; color: var(--text2); margin-top: 0.35rem; font-style: italic; }
+    .build-step .title { font-weight: 600; margin-top: 0.5rem; }
+    .build-step .desc { font-size: 0.9rem; color: var(--text2); margin-top: 0.5rem; }
+
+    /* —— KL / Rosetta —— */
+    .concept-block {
+      background: rgba(255,255,255,0.6);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--neurology);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .concept-block .formula { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; background: rgba(0,0,0,0.05); padding: 0.5rem 0.75rem; border-radius: 6px; margin: 0.5rem 0; }
+    .translation-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 0.9rem;
+    }
+    .translation-row:last-child { border-bottom: none; }
+    @media (max-width: 600px) { .translation-row { grid-template-columns: 1fr; } }
+    .translation-row .col-neuro { color: var(--neurology); }
+    .translation-row .col-ai { color: var(--ai); }
+    .translation-row .shared { grid-column: 1 / -1; color: var(--text2); font-style: italic; margin-top: 0.25rem; }
+
+    /* —— Conversation timeline (KL events) —— */
+    .timeline-events { margin-top: 1rem; }
+    .timeline-event {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 0.9rem;
+      align-items: start;
+    }
+    @media (max-width: 500px) { .timeline-event { grid-template-columns: 1fr; } }
+    .timeline-event.alarm { background: rgba(196,30,58,0.06); margin: 0 -1rem; padding: 0.9rem 1rem; border-radius: 8px; border-left: 3px solid var(--alarm); }
+    .timeline-event .time { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text2); }
+    .timeline-event .kl { font-size: 0.8rem; font-weight: 500; }
+    .timeline-event .transcript { color: var(--text2); margin-top: 0.25rem; }
+    .timeline-event .ionm { font-size: 0.8rem; color: var(--text2); font-style: italic; margin-top: 0.35rem; }
+
+    /* —— IONM mirror —— */
+    .ionm-mirror { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+    @media (max-width: 650px) { .ionm-mirror { grid-template-columns: 1fr; } }
+    .ionm-panel {
+      background: rgba(255,255,255,0.5);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .ionm-panel.left { border-top: 4px solid var(--neurology); }
+    .ionm-panel.right { border-top: 4px solid var(--ai); }
+    .ionm-panel h3 { font-size: 1rem; margin-bottom: 1rem; }
+    .ionm-step { font-size: 0.9rem; margin-bottom: 0.75rem; padding-left: 1.25rem; position: relative; }
+    .ionm-step::before { content: attr(data-step); position: absolute; left: 0; font-weight: 600; color: var(--text2); }
+    .ionm-bridge {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, rgba(107,76,154,0.12), rgba(107,76,154,0.05));
+      border-radius: var(--radius);
+      border: 1px solid rgba(107,76,154,0.2);
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--text);
+      box-shadow: 0 2px 12px rgba(107,76,154,0.08);
+    }
+    .ionm-bridge .elab { font-size: 0.9rem; color: var(--text2); margin-top: 0.5rem; font-style: italic; }
+
+    /* —— Clinical scenarios (KL in practice) —— */
+    .clinical-scenarios { margin-top: 1rem; }
+    .clinical-scenario-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr;
+      gap: 0.75rem 1rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 0.9rem;
+      align-items: start;
+    }
+    @media (max-width: 700px) { .clinical-scenario-row { grid-template-columns: 1fr; } }
+    .clinical-scenario-row:nth-child(even) { background: rgba(255,255,255,0.4); }
+    .clinical-scenario-row .kl-high { color: var(--alarm); font-weight: 600; }
+    .clinical-scenario-row .scenario { font-weight: 500; color: var(--text); }
+
+    /* —— Closing —— */
+    .closing .section-inner {
+      background: linear-gradient(180deg, rgba(46,80,144,0.08) 0%, rgba(46,80,144,0.04) 30%, var(--paper) 100%);
+      border: 1px solid rgba(46,80,144,0.2);
+      box-shadow: var(--shadow-elevated), var(--shadow-inner);
+    }
+    .closing .paragraphs p { margin-bottom: 1rem; font-size: 1.02rem; }
+    .closing .final-line {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--bridge);
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+
+    /* —— Loading / error —— */
+    .loading, .error {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--text2);
+    }
+    .error { color: var(--alarm); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="loading">Loading…</div>
+  </div>
+  <script>
+    (function() {
+      const COLORS = {
+        neurology: '#2E5090',
+        ai_technology: '#D4541A',
+        bridge_concept: '#6B4C9A',
+        safe_green: '#2D8B46',
+        alarm_red: '#C41E3A',
+        text_secondary: '#5A5A5A'
+      };
+
+      function el(tag, attrs, ...children) {
+        const e = document.createElement(tag);
+        if (attrs && typeof attrs === 'object' && !(attrs instanceof Node)) {
+          Object.entries(attrs).forEach(([k, v]) => {
+            if (k === 'className') e.className = v;
+            else if (k === 'dataset') Object.entries(v || {}).forEach(([dk, dv]) => e.dataset[dk] = dv);
+            else if (k === 'style') Object.assign(e.style, v);
+            else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v != null) e.setAttribute(k, v);
+          });
+        }
+        children.flat().forEach(c => c != null && e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+        return e;
+      }
+
+      function section(title, subtitle, content) {
+        return el('section', null,
+          el('div', { className: 'section-inner' },
+            el('h2', { className: 'section-title serif' }, title),
+            subtitle ? el('p', { className: 'section-subtitle' }, subtitle) : null,
+            content
+          )
+        );
+      }
+
+      function render(data) {
+        const inf = data.infographic;
+        const s1 = data.section_1_hero;
+        const s2 = data.section_2_what_brian_saw;
+        const s3 = data.section_3_architecture_as_nervous_system;
+        const s4 = data.section_4_three_circuits;
+        const s5 = data.section_5_used_vs_not_used;
+        const s6 = data.section_6_build_process;
+        const s7 = data.section_7_kl_divergence;
+        const s8 = data.section_8_conversation_timeline;
+        const s9 = data.section_9_ionm_analogy;
+        const s10 = data.section_10_rosetta_stone;
+        const s11 = data.section_11_clinical_analogy_table;
+        const s12 = data.section_12_closing;
+
+        const app = document.getElementById('app');
+        app.innerHTML = '';
+
+        // —— Scenario opener ——
+        app.appendChild(
+          el('div', { className: 'scenario' },
+            el('p', { className: 'tag' }, 'For ' + (inf.audience || 'the neurologist')),
+            el('h1', { className: 'serif' }, 'You\'re in the OR. Baselines are set. The case is live.'),
+            el('p', { className: 'lead' }, 'Every new acquisition is compared to what you established. When something deviates — amplitude, latency, a surprise — you notice. That same paradigm — afferent pathways, a central processor, efferent output, sensory gating, efference copy — built the real-time AI that saw your screen and spoke to you.'),
+            el('p', { className: 'bridge-line' }, 'This is the bridge from neurology to how that vision–voice was built.')
+          )
+        );
+
+        // —— Hero ——
+        app.appendChild(section(
+          s1.headline,
+          s1.subheadline,
+          el('div', { className: 'hero-stats' },
+            ['key_stat_left', 'key_stat_center', 'key_stat_right'].map(k => {
+              const stat = s1[k];
+              if (!stat) return null;
+              return el('div', { className: 'hero-stat' },
+                el('div', { className: 'number' }, stat.number),
+                el('div', { className: 'unit' }, stat.unit),
+                stat.context ? el('div', { className: 'context' }, stat.context) : null
+              );
+            })
+          )
+        ));
+
+        // —— What Brian saw ——
+        app.appendChild(section(
+          s2.title,
+          s2.description,
+          el('div', { className: 'capabilities' },
+            (s2.capabilities_observed || []).map(c =>
+              el('div', { className: 'cap-card' },
+                el('div', { className: 'label' }, c.label),
+                c.neuro_analogy ? el('div', { className: 'neuro' }, c.neuro_analogy) : null
+              )
+            )
+          )
+        ));
+
+        // —— Architecture ——
+        const diag = s3.diagram || {};
+        const center = diag.center_node || {};
+        const aff = diag.afferent_pathways || [];
+        const eff = diag.efferent_pathway || {};
+        app.appendChild(section(
+          s3.title,
+          s3.description,
+          el('div', { className: 'arch' },
+            el('div', { className: 'arch-center' },
+              center.neuro_label ? el('div', { className: 'neuro-label' }, center.neuro_label) : null,
+              el('div', { className: 'label' }, center.label),
+              center.description ? el('div', { className: 'desc' }, center.description) : null
+            ),
+            el('div', { className: 'arch-pathways' },
+              ...aff.map(p =>
+                el('div', { className: 'arch-path' },
+                  el('div', { className: 'neuro-label' }, p.neuro_label),
+                  el('div', { className: 'label' }, p.label),
+                  p.specs ? el('div', { className: 'specs' }, JSON.stringify(p.specs).replace(/[{}"]/g, ' ').replace(/,/g, ' · ')) : null,
+                  p.neuro_analogy ? el('div', { className: 'neuro' }, p.neuro_analogy) : null
+                )
+              ),
+              el('div', { className: 'arch-path efferent' },
+                el('div', { className: 'neuro-label' }, eff.neuro_label),
+                el('div', { className: 'label' }, eff.label),
+                eff.specs ? el('div', { className: 'specs' }, typeof eff.specs === 'object' ? Object.entries(eff.specs).map(([k,v]) => k + ': ' + v).join(' · ') : String(eff.specs)) : null,
+                eff.neuro_analogy ? el('div', { className: 'neuro' }, eff.neuro_analogy) : null
+              )
+            )
+          )
+        ));
+
+        // —— Three circuits ——
+        app.appendChild(section(
+          s4.title,
+          null,
+          el('div', { className: 'circuits' },
+            (s4.cards || []).map((card, i) =>
+              el('div', { className: 'circuit-card', dataset: { color: (card.color || '').replace('_concept', '').replace('alarm_red', 'alarm') } },
+                card.neuro_title ? el('div', { className: 'neuro-title' }, card.neuro_title) : null,
+                el('div', { className: 'title' }, card.title),
+                card.ai_explanation ? el('div', { className: 'ai-exp' }, card.ai_explanation) : null,
+                card.neuro_explanation ? el('div', { className: 'neuro-exp' }, card.neuro_explanation) : null,
+                card.your_ionm_equivalent ? el('div', { className: 'ionm' }, card.your_ionm_equivalent) : null
+              )
+            )
+          )
+        ));
+
+        // —— Used vs not used ——
+        const used = s5.used || {};
+        const notUsed = s5.not_used || {};
+        app.appendChild(section(
+          s5.title,
+          s5.subtitle,
+          el('div', null,
+            el('div', { className: 'comparison' },
+              el('div', { className: 'comparison-col used' },
+                el('h3', null, used.column_header || 'Used in Demo'),
+                (used.items || []).map(it =>
+                  el('div', { className: 'comparison-item' },
+                    el('div', { className: 'tech' }, it.technology + (it.lines_of_code ? ' — ' + it.lines_of_code + ' lines' : '')),
+                    it.neuro_analogy ? el('div', { className: 'neuro' }, it.neuro_analogy) : null
+                  )
+                )
+              ),
+              el('div', { className: 'comparison-col not-used' },
+                el('h3', null, notUsed.column_header || 'NOT Used'),
+                (notUsed.items || []).map(it =>
+                  el('div', { className: 'comparison-item' },
+                    el('div', { className: 'tech' }, it.technology),
+                    it.why_not_needed ? el('div', { className: 'neuro' }, it.why_not_needed) : null
+                  )
+                )
+              )
+            ),
+            (s5.verdict || {}).text ? el('div', { className: 'verdict-box' },
+              el('p', null, s5.verdict.text),
+              s5.verdict.neuro_frame ? el('p', { className: 'neuro-frame' }, s5.verdict.neuro_frame) : null
+            ) : null
+          )
+        ));
+
+        // —— Build process ——
+        app.appendChild(section(
+          s6.title,
+          s6.subtitle,
+          el('div', { className: 'build-steps' },
+            (s6.steps || []).map(st =>
+              el('div', { className: 'build-step' },
+                el('div', { className: 'phase' }, st.phase),
+                st.neuro_phase ? el('div', { className: 'neuro-phase' }, st.neuro_phase + ' — ' + (st.neuro_description || '')) : null,
+                el('div', { className: 'title' }, st.title),
+                st.description ? el('div', { className: 'desc' }, st.description) : null
+              )
+            )
+          )
+        ));
+
+        // —— KL concepts ——
+        app.appendChild(section(
+          s7.title,
+          s7.subtitle,
+          el('div', null,
+            (s7.concepts || []).map(c =>
+              el('div', { className: 'concept-block' },
+                el('div', { className: 'title', style: { fontWeight: 600 } }, c.concept),
+                c.formal_definition ? el('p', { style: { fontSize: '0.9rem', color: '#5A5A5A' } }, c.formal_definition) : null,
+                c.formula ? el('div', { className: 'formula' }, c.formula) : null,
+                c.neuro_translation ? el('p', { className: 'neuro', style: { fontStyle: 'italic', marginTop: '0.5rem' } }, c.neuro_translation) : null,
+                c.ai_example ? el('p', { style: { marginTop: '0.5rem', fontSize: '0.9rem' } }, c.ai_example) : null
+              )
+            )
+          )
+        ));
+
+        // —— Conversation timeline ——
+        app.appendChild(section(
+          s8.title,
+          s8.subtitle,
+          el('div', { className: 'timeline-events' },
+            (s8.events || []).map(ev =>
+              el('div', { className: 'timeline-event' + (ev.is_alarm ? ' alarm' : '') },
+                el('div', { className: 'time' }, ev.time),
+                el('div', null,
+                  el('div', { className: 'kl' }, (ev.kl_label || '') + (ev.kl_magnitude != null ? ' (' + ev.kl_magnitude + ')' : '')),
+                  ev.label ? el('div', null, ev.label) : null,
+                  ev.transcript ? el('div', { className: 'transcript' }, ev.transcript) : null,
+                  ev.ionm_equivalent ? el('div', { className: 'ionm' }, ev.ionm_equivalent) : null
+                )
+              )
+            )
+          )
+        ));
+
+        // —— IONM analogy ——
+        const leftP = (s9.left_panel || {}).steps || [];
+        const rightP = (s9.right_panel || {}).steps || [];
+        const bridge = s9.bottom_bridge || {};
+        app.appendChild(section(
+          s9.title,
+          null,
+          el('div', null,
+            el('div', { className: 'ionm-mirror' },
+              el('div', { className: 'ionm-panel left' },
+                el('h3', { style: { color: COLORS.neurology } }, (s9.left_panel || {}).header || 'How Brian Monitors a Surgery'),
+                leftP.map((st, i) => el('div', { className: 'ionm-step', dataset: { step: st.step + '.' } }, st.action + ' — ' + st.detail))
+              ),
+              el('div', { className: 'ionm-panel right' },
+                el('h3', { style: { color: COLORS.ai_technology } }, (s9.right_panel || {}).header || 'How Claude Builds Software'),
+                rightP.map((st, i) => el('div', { className: 'ionm-step', dataset: { step: st.step + '.' } }, st.action + ' — ' + st.detail))
+              )
+            ),
+            bridge.text ? el('div', { className: 'ionm-bridge' },
+              el('p', null, bridge.text),
+              bridge.elaboration ? el('p', { className: 'elab' }, bridge.elaboration) : null
+            ) : null
+          )
+        ));
+
+        // —— Rosetta Stone ——
+        app.appendChild(section(
+          s10.title,
+          s10.subtitle,
+          el('div', null,
+            (s10.translations || []).map(tr =>
+              el('div', { className: 'translation-row' },
+                el('div', { className: 'col-neuro' },
+                  el('strong', null, tr.neurology_term),
+                  tr.neurology_definition ? el('div', { style: { fontSize: '0.85rem', marginTop: '0.25rem' } }, tr.neurology_definition) : null
+                ),
+                el('div', { className: 'col-ai' },
+                  el('strong', null, tr.ai_term),
+                  tr.ai_definition ? el('div', { style: { fontSize: '0.85rem', marginTop: '0.25rem' } }, tr.ai_definition) : null
+                ),
+                tr.shared_principle ? el('div', { className: 'shared' }, tr.shared_principle) : null
+              )
+            )
+          )
+        ));
+
+        // —— Clinical scenarios (KL in daily practice) ——
+        if (s11 && (s11.scenarios || []).length) {
+          app.appendChild(section(
+            s11.title,
+            s11.subtitle,
+            el('div', { className: 'clinical-scenarios' },
+              (s11.scenarios || []).map(sc =>
+                el('div', { className: 'clinical-scenario-row' },
+                  el('div', { className: 'scenario' }, sc.clinical_scenario),
+                  el('div', null,
+                    el('span', { className: (sc.kl_divergence || '').indexOf('VERY HIGH') >= 0 ? 'kl-high' : '' }, sc.kl_divergence || ''),
+                    sc.clinical_feeling ? el('div', { style: { fontSize: '0.85rem', color: 'var(--text2)', marginTop: '0.25rem' } }, sc.clinical_feeling) : null
+                  ),
+                  sc.action ? el('div', { style: { fontSize: '0.85rem' } }, sc.action) : null
+                )
+              )
+            )
+          ));
+        }
+
+        // —— Closing ——
+        const paras = s12.paragraphs || [];
+        app.appendChild(
+          el('section', { className: 'closing' },
+            el('div', { className: 'section-inner' },
+              el('h2', { className: 'section-title serif' }, s12.title),
+              ...paras.map(p => el('p', { className: 'paragraphs' }, p)),
+              s12.final_line ? el('p', { className: 'final-line' }, s12.final_line) : null
+            )
+          )
+        );
+      }
+
+      fetch('neurology-ai.json')
+        .then(r => r.ok ? r.json() : Promise.reject(new Error(r.statusText)))
+        .then(data => render(data))
+        .catch(err => {
+          document.getElementById('app').innerHTML = '<div class="error">Failed to load neurology-ai.json: ' + err.message + '</div>';
+        });
+    })();
+  </script>
+</body>
+</html>
